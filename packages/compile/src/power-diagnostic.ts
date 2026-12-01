@@ -1,6 +1,7 @@
 /** Explain KiCad's actual power failures using the generated sheet's absolute pin positions. */
 import { ErcErrorType, RuleSeverity, type ErcMarker } from "@fp-pcb/proto";
 import { vec2 } from "@fp-pcb/client";
+import { ercErrorDetail } from "./erc-detail";
 import type { PlacedPin } from "./schematic";
 import type { Diagnostic, Netlist } from "./types";
 
@@ -86,10 +87,7 @@ export function ercDiagnostics(
   const { diagnostic, unexplained } = powerPinDiagnostic(netlist, pins, markers);
   const diagnostics = diagnostic ? [diagnostic] : [];
   if (unexplained.length) {
-    const detail = unexplained
-      .slice(0, 10)
-      .map((marker) => marker.description)
-      .join("; ");
+    const detail = ercErrorDetail(unexplained);
     diagnostics.push({
       severity: "error",
       stage: "schematic",

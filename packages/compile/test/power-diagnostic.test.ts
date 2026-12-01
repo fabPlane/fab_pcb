@@ -122,7 +122,7 @@ test("explained power failures leave other errors in erc_errors, with warnings o
     `Generated schematic has 11 ERC error(s) after save/reload: ${errors
       .slice(0, 10)
       .map((e) => e.description)
-      .join("; ")}`,
+      .join("; ")}; and 1 more`,
   );
 });
 
