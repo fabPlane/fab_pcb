@@ -50,15 +50,22 @@ export function powerPinDiagnostic(
       `${capped([...unconnected.values()])} ${unconnected.size === 1 ? "is a power input on no net; connect it." : "are power inputs on no net; connect them."}`,
     );
   if (nets.size) {
-    let index = 1;
+    const sorted = [...nets].sort();
     const used = new Set(netlist.components.map((component) => component.ref));
-    const flagRef = () => `#FLG${String(index).padStart(2, "0")}`;
-    while (used.has(flagRef())) index++;
-    const ref = flagRef();
+    let index = 1;
+    // One flag per net, each with its own free reference and a node on that net, ready to add as written.
+    const flags = sorted.slice(0, 8).map((net) => {
+      while (used.has(`#FLG${String(index).padStart(2, "0")}`)) index++;
+      const ref = `#FLG${String(index++).padStart(2, "0")}`;
+      return `${net}: ${JSON.stringify({ ref, value: "PWR_FLAG", footprint: "", libSource: { lib: "power", part: "PWR_FLAG" } })} and on net ${JSON.stringify(net)} the node ${JSON.stringify({ ref, pin: "1" })}`;
+    });
     lines.push(
-      `Nets ${capped([...nets].sort())} have power-input pins but nothing KiCad counts as a power source.`,
+      `Nets ${capped(sorted)} have power-input pins but nothing KiCad counts as a power source.`,
       "If they really are supplied (a connector, or a part whose output pin is passive), add one PWR_FLAG per net:",
-      `${JSON.stringify({ ref, value: "PWR_FLAG", footprint: "", libSource: { lib: "power", part: "PWR_FLAG" } })} and net node ${JSON.stringify({ ref, pin: "1" })}`,
+      ...flags,
+      ...(sorted.length > 8
+        ? [`and one more for each of the other ${sorted.length - 8} nets, each with its own unused #FLG reference.`]
+        : []),
       "If nothing supplies them, fix the circuit instead.",
     );
   }

@@ -27,8 +27,10 @@ const netlist = (numbers: string[] = [], extraRefs: string[] = []): Netlist => (
   components: ["U1", ...extraRefs].map((ref) => ({ ref, value: "", footprint: "" })),
   nets: numbers.length ? [{ name: "GND", nodes: numbers.map((pin) => ({ ref: "U1", pin })) }] : [],
 });
+const flag = (net: string, ref: string) =>
+  `${net}: {"ref":"${ref}","value":"PWR_FLAG","footprint":"","libSource":{"lib":"power","part":"PWR_FLAG"}} and on net "${net}" the node {"ref":"${ref}","pin":"1"}`;
 const flags = (ref = "#FLG01") =>
-  `If they really are supplied (a connector, or a part whose output pin is passive), add one PWR_FLAG per net:\n{"ref":"${ref}","value":"PWR_FLAG","footprint":"","libSource":{"lib":"power","part":"PWR_FLAG"}} and net node {"ref":"${ref}","pin":"1"}\nIf nothing supplies them, fix the circuit instead.`;
+  `If they really are supplied (a connector, or a part whose output pin is passive), add one PWR_FLAG per net:\n${flag("GND", ref)}\nIf nothing supplies them, fix the circuit instead.`;
 
 test("net pin and two pins on the same net produce one net and exact help", () => {
   const result = powerPinDiagnostic(netlist(["1", "2"]), pins(pin("1", 10), pin("2", 20)), [marker(10), marker(20)]);
@@ -55,6 +57,24 @@ test("both, with the first available flag reference", () => {
     powerPinDiagnostic(netlist(["1"], ["#FLG01"]), pins(pin("1", 10), pin("8", 20)), [marker(10), marker(20)]).diagnostic?.message,
   ).toBe(
     `U1 pin 8 (VCC) is a power input on no net; connect it.\nNets GND have power-input pins but nothing KiCad counts as a power source.\n${flags("#FLG02")}`,
+  );
+});
+test("two unsupplied nets get one flag each, with distinct free references and their own net", () => {
+  const two: Netlist = {
+    components: ["U1", "#FLG02"].map((ref) => ({ ref, value: "", footprint: "" })),
+    nets: [
+      { name: "GND", nodes: [{ ref: "U1", pin: "1" }] },
+      { name: "+5V", nodes: [{ ref: "U1", pin: "8" }] },
+    ],
+  };
+  expect(powerPinDiagnostic(two, pins(pin("1", 10), pin("8", 20)), [marker(10), marker(20)]).diagnostic?.message).toBe(
+    [
+      "Nets +5V, GND have power-input pins but nothing KiCad counts as a power source.",
+      "If they really are supplied (a connector, or a part whose output pin is passive), add one PWR_FLAG per net:",
+      flag("+5V", "#FLG01"),
+      flag("GND", "#FLG03"),
+      "If nothing supplies them, fix the circuit instead.",
+    ].join("\n"),
   );
 });
 test("same named pins in separate unit frames do not hide an unconnected twin", () => {
