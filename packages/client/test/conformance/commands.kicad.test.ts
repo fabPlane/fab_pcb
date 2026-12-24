@@ -12,6 +12,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
+  AnnotationMatchMode,
   ApiStatusCode,
   AppType,
   Board3DFormat,
@@ -2365,26 +2366,66 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     await sch.annotate({ scope: "all", resetExisting: true, sortOrder: "x", numbering: "incremental" });
     return `already annotated -> 0 of ${noop.symbolCount}; reset_existing renumbered ${full.annotatedCount} ("${full.messages[0]}"); ANM_SHEET_NUMBER_X100 gave [${sheetRefs.slice(0, 4).join(", ")}]; ANS_SHEET on the root touched ${oneSheet.symbolCount} symbol(s)`;
   });
+  async function annotationProject(name: string) {
+    const s = await scratchServer();
+    const dir = join(scratchDir, name);
+    await mkdir(dir, { recursive: true });
+    await cp(KITCHEN_SINK_SCH, join(dir, `${name}.kicad_sch`));
+    for (const f of await readdir(dirname(KITCHEN_SINK_SCH))) {
+      if (f.startsWith("erc_test_dynamic_power_symbol_subsheet")) await cp(join(dirname(KITCHEN_SINK_SCH), f), join(dir, f));
+    }
+    await writeFile(
+      join(dir, "fp-lib-table"),
+      `(fp_lib_table\n  (version 7)\n  (lib (name "Resistor_SMD") (type "KiCad") (uri "${QA_RESISTOR_LIB}") (options "") (descr "QA resistors"))\n)\n`,
+    );
+    const proj = await s.kicad.newProject(dir, { skipStubDocuments: true });
+    const schematic = await s.kicad.openSchematic(join(dir, `${name}.kicad_sch`));
+    const brd = await proj.newBoard();
+    expect(await brd.getFootprints()).toEqual([]);
+
+    return { client: s.kicad.client, schematic, brd };
+  }
+
+  extraTest("bidirectional annotation previews and applies changes to the paired documents", async () => {
+    const { client, schematic, brd } = await annotationProject("annotation");
+    await schematic.annotate({ scope: "all", resetExisting: true });
+    const refs = [...new Set((await schematic.fieldsTable()).map((r) => r.reference).filter(Boolean))];
+    await schematic.assignFootprints(Object.fromEntries(refs.map((r) => [r, "Resistor_SMD:R_0603_1608Metric"])));
+    const documents = { board: brd.specifier, schematic: schematic.specifier };
+    const forward = (dryRun: boolean) =>
+      cmd.updateBoardFromSchematic(client, {
+        ...documents,
+        settings: { dryRun, matchMode: AnnotationMatchMode.AMM_UUID, updateFields: true },
+      });
+    const preview = await forward(true);
+    expect(preview.newFootprintCount).toBe(refs.length);
+    expect(await brd.getFootprints()).toEqual([]);
+    expect((await forward(false)).errorCount).toBe(0);
+    const fps = await brd.getFootprints();
+    expect(new Set(fps.map((fp) => fp.reference))).toEqual(new Set(refs));
+    const fp = fps[0]!;
+    const readValue = async () => (await schematic.fieldsTable()).find((r) => r.reference === fp.reference)!.fields["Value"];
+    const original = await readValue();
+    fp.value = "from-board";
+    await brd.commit("change footprint value", (tx) => tx.update([fp]));
+    const back = (dryRun: boolean) =>
+      cmd.updateSchematicFromBoard(client, {
+        ...documents,
+        settings: { dryRun, updateValues: true },
+      });
+    expect((await back(true)).changeCount).toBeGreaterThan(0);
+    expect(await readValue()).toBe(original);
+    expect((await back(false)).errorCount).toBe(0);
+    expect(await readValue()).toBe("from-board");
+    expect((await back(true)).changeCount).toBe(0);
+  });
+
   cmdTest(
     "SyncSchematicToBoard",
     async () => {
       // "Update PCB from Schematic" needs a board and a schematic open in the same instance; run
       // it on the scratch server, in a project made of the kitchen-sink schematic plus a fresh board.
-      const s = await scratchServer();
-      const dir = join(scratchDir, "sync");
-      await mkdir(dir, { recursive: true });
-      await cp(KITCHEN_SINK_SCH, join(dir, "sync.kicad_sch"));
-      for (const f of await readdir(dirname(KITCHEN_SINK_SCH))) {
-        if (f.startsWith("erc_test_dynamic_power_symbol_subsheet")) await cp(join(dirname(KITCHEN_SINK_SCH), f), join(dir, f));
-      }
-      await writeFile(
-        join(dir, "fp-lib-table"),
-        `(fp_lib_table\n  (version 7)\n  (lib (name "Resistor_SMD") (type "KiCad") (uri "${QA_RESISTOR_LIB}") (options "") (descr "QA resistors"))\n)\n`,
-      );
-      const proj = await s.kicad.newProject(dir, { skipStubDocuments: true });
-      const schematic = await s.kicad.openSchematic(join(dir, "sync.kicad_sch"));
-      const brd = await proj.newBoard();
-      expect(await brd.getFootprints()).toEqual([]);
+      const { schematic, brd } = await annotationProject("sync");
 
       // an unannotated schematic is refused, exactly as the dialog is
       await schematic.clearAnnotation("all");
