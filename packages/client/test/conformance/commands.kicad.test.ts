@@ -1548,6 +1548,28 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect(await board.variants.names()).not.toContain("V2");
   });
 
+  // Annotation requests must be routed by the destination document type.
+  cmdTest("UpdateBoardFromSchematic", async () => {
+    const error = await cmd
+      .updateBoardFromSchematic(c(), {
+        board: sch.specifier,
+        schematic: sch.specifier,
+        settings: { dryRun: true },
+      })
+      .catch((e: unknown) => e);
+    expect(KiCadApiError.is(error, ApiStatusCode.AS_UNHANDLED)).toBe(true);
+  });
+  cmdTest("UpdateSchematicFromBoard", async () => {
+    const error = await cmd
+      .updateSchematicFromBoard(c(), {
+        schematic: board.specifier,
+        board: board.specifier,
+        settings: { dryRun: true },
+      })
+      .catch((e: unknown) => e);
+    expect(KiCadApiError.is(error, ApiStatusCode.AS_UNHANDLED)).toBe(true);
+  });
+
   // ---- common/crossprobe ---------------------------------------------------------------------------------
   cmdTest("CrossProbeAnnounce", async () => {
     const r = await k().crossProbeAnnounce(FrameType.FT_SCHEMATIC_EDITOR, "/tmp/kicad/nonexistent.sock", "");

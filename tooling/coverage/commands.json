@@ -920,10 +920,30 @@
     "headless": "ok"
   },
   {
+    "command": "UpdateBoardFromSchematic",
+    "group": "common/annotation",
+    "requestType": "kiapi.common.commands.UpdateBoardFromSchematic",
+    "responseType": "kiapi.common.commands.ForwardAnnotationResponse",
+    "handlers": [
+      "pcb"
+    ],
+    "headless": "ok"
+  },
+  {
+    "command": "UpdateSchematicFromBoard",
+    "group": "common/annotation",
+    "requestType": "kiapi.common.commands.UpdateSchematicFromBoard",
+    "responseType": "kiapi.common.commands.BackAnnotationResponse",
+    "handlers": [
+      "sch"
+    ],
+    "headless": "ok"
+  },
+  {
     "command": "CrossProbeAnnounce",
     "group": "common/crossprobe",
-    "requestType": "kiapi.common.commands.CrossProbeAnnounce",
-    "responseType": "kiapi.common.commands.CrossProbeAnnounceResponse",
+    "requestType": "kiapi.internal.CrossProbeAnnounce",
+    "responseType": "kiapi.internal.CrossProbeAnnounceResponse",
     "handlers": [
       "pcb",
       "sch"
@@ -933,8 +953,8 @@
   {
     "command": "FocusOnItem",
     "group": "common/crossprobe",
-    "requestType": "kiapi.common.commands.FocusOnItem",
-    "responseType": "kiapi.common.commands.FocusOnItemResponse",
+    "requestType": "kiapi.internal.FocusOnItem",
+    "responseType": "kiapi.internal.FocusOnItemResponse",
     "handlers": [
       "editor"
     ],
@@ -943,8 +963,8 @@
   {
     "command": "HighlightNets",
     "group": "common/crossprobe",
-    "requestType": "kiapi.common.commands.HighlightNets",
-    "responseType": "kiapi.common.commands.HighlightNetsResponse",
+    "requestType": "kiapi.internal.HighlightNets",
+    "responseType": "kiapi.internal.HighlightNetsResponse",
     "handlers": [
       "pcb",
       "sch"
@@ -954,8 +974,8 @@
   {
     "command": "SyncSelection",
     "group": "common/crossprobe",
-    "requestType": "kiapi.common.commands.SyncSelection",
-    "responseType": "kiapi.common.commands.SyncSelectionResponse",
+    "requestType": "kiapi.internal.SyncSelection",
+    "responseType": "kiapi.internal.SyncSelectionResponse",
     "handlers": [
       "pcb",
       "sch"
