@@ -65,14 +65,14 @@ jobs:
           sparse-checkout-cone-mode: false
 
       # gen:check and coverage:check need the KiCad fork's api/proto and C++ handler sources at the
-      # pinned commit (no build).  Only those four directories are read, so the checkout is sparse
+      # pinned commit (no build). Only these specific paths are read, so the checkout is sparse
       # and blobless: ~5 MB in a few seconds, where the whole tree at depth 1 is ~600 MB, almost
       # all of it the qa/ fixtures that only the integration job below opens.
       #
       # The path list is the one tooling/coverage/run.ts walks (COMMAND_FILES under api/proto,
-      # HANDLER_FILES under common|pcbnew|eeschema/api).  It cannot silently go stale: a source
-      # this misses is a command missing from the matrix, which is exactly the drift coverage:check
-      # fails on.  --filter=blob:none also leaves `git show HEAD:<path>` able to fetch a file from
+      # HANDLER_FILES under common|pcbnew|eeschema/api and the CLI handler, plus the version file).
+      # A source this misses is a command missing from the matrix, which is exactly the drift
+      # coverage:check fails on.  --filter=blob:none also leaves `git show HEAD:<path>` able to fetch a file from
       # outside the set on demand, so a new handler directory degrades to slow, not broken.
       - name: Check out the KiCad fork at KICAD_COMMIT (api sources only)
         run: |
@@ -80,14 +80,16 @@ jobs:
           commit="$(cat packages/proto/KICAD_COMMIT)"
           git init -q ../kicad
           git -C ../kicad remote add origin "$KICAD_REPO"
-          git -C ../kicad sparse-checkout set --no-cone api/proto common/api pcbnew/api eeschema/api
+          git -C ../kicad sparse-checkout set --no-cone api/proto common/api pcbnew/api eeschema/api /kicad/cli/command_api_server.cpp /cmake/KiCadVersion.cmake
           git -C ../kicad fetch --depth 1 --filter=blob:none origin "$commit"
           git -C ../kicad checkout -q FETCH_HEAD
           echo "KICAD_SRC=$(cd ../kicad && pwd)" >> "$GITHUB_ENV"
 
       - name: Generated files are fresh (proto codegen, coverage matrix, badge)
         run: |
-          bun run gen:check
+          # git archive on a partial clone can fetch unrelated root blobs. Check
+          # every proto file against its pinned Git blob before reusing the checkout.
+          KICAD_VERIFIED_WORKTREE=1 bun run gen:check
           bun run coverage:check
           bun tooling/coverage/summary.ts --check
 
