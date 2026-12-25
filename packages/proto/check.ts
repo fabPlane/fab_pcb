@@ -22,7 +22,9 @@ const src = kicadSrc();
 const tmp = await mkdtemp(join(tmpdir(), "fp-pcb-proto-"));
 let problems = 0;
 try {
-  await generate(tmp, src);
+  const pinned = (await readFile(join(PKG_DIR, "KICAD_COMMIT"), "utf8").catch(() => "")).trim();
+  // CI may reuse its sparse working tree only after verifying every file against HEAD.
+  await generate(tmp, src, process.env.KICAD_VERIFIED_WORKTREE === "1" ? pinned : undefined);
   await writeIndex(tmp);
   const fresh = join(tmp, "src", "gen");
   const [a, b] = await Promise.all([listFiles(GEN_DIR), listFiles(fresh)]);
@@ -44,7 +46,6 @@ try {
       problems++;
     }
   }
-  const pinned = (await readFile(join(PKG_DIR, "KICAD_COMMIT"), "utf8").catch(() => "")).trim();
   const head = kicadCommit(src);
   if (pinned !== head) {
     console.error(`KICAD_COMMIT is ${pinned || "(missing)"} but ${src} is at ${head}`);

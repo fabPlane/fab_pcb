@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import { existsSync } from "node:fs";
 import { mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
+import { verifiedProtoCheckout } from "./verified-checkout.js";
 
 export const PKG_DIR = dirname(fileURLToPath(import.meta.url));
 export const GEN_DIR = join(PKG_DIR, "src", "gen");
@@ -61,7 +62,16 @@ export async function protoSource(src: string): Promise<{ protoDir: string; clea
 }
 
 /** Runs `buf generate` for the KiCad protos; `outDir` is the base directory for plugin outputs. */
-export async function generate(outDir: string, src = kicadSrc()): Promise<void> {
+export async function generate(outDir: string, src = kicadSrc(), verifiedPin?: string): Promise<void> {
+  if (verifiedPin !== undefined) {
+    const snapshot = await mkdtemp(join(tmpdir(), "kicad-proto-verified-"));
+    try {
+      await runBuf(await verifiedProtoCheckout(src, verifiedPin, snapshot), outDir);
+    } finally {
+      await rm(snapshot, { recursive: true, force: true });
+    }
+    return;
+  }
   const { protoDir, cleanup } = await protoSource(src);
   try {
     await runBuf(protoDir, outDir);
