@@ -1,8 +1,9 @@
+# Temporary copy for #65: same jobs on GitHub-hosted runners while the NAS runners are not picking up work. Never merge.
 name: CI
 
 on:
   push:
-    branches: [master, main]
+    branches: [claude/kicad-ci-hosted]
   pull_request:
   workflow_dispatch:
 
@@ -25,7 +26,7 @@ jobs:
   # ----------------------------------------------------------------- unit, typecheck, generated files
   bun:
     name: bun (unit)
-    runs-on: [self-hosted, Linux, X64, tf-nas-ephemeral, fab-pcb]
+    runs-on: ubuntu-24.04
     # Runs in ~1.5 min.  No job here may exceed 10: a hang should cost a tenth of an hour, not a
     # whole one, and nothing in this workflow legitimately takes that long any more.
     timeout-minutes: 10
@@ -126,7 +127,7 @@ jobs:
   # ----------------------------------------------------------------- Playwright smoke (mock services)
   e2e:
     name: e2e (Playwright smoke)
-    runs-on: [self-hosted, Linux, X64, tf-nas-ephemeral, fab-pcb]
+    runs-on: ubuntu-24.04
     container: ubuntu:24.04
     defaults:
       run:
@@ -215,7 +216,7 @@ jobs:
   # over by compiling, and not something to leave as a green run that tested nothing.
   kicad-integration:
     name: kicad-integration (nightly kicad-cli)
-    runs-on: [self-hosted, Linux, X64, tf-nas-ephemeral, fab-pcb]
+    runs-on: ubuntu-24.04
     container: ubuntu:24.04
     defaults:
       run:
@@ -380,7 +381,7 @@ jobs:
   # docs/08-wasm.md has the details.
   wasm:
     name: wasm (conformance)
-    runs-on: [self-hosted, Linux, X64, tf-nas-ephemeral, fab-pcb]
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     env:
       # Same owner as KICAD_REPO above, in the owner/name form the releases API and
