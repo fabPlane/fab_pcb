@@ -33,6 +33,7 @@ import {
   JobState,
   JobStatus,
   KiCadObjectType,
+  LibraryCommandStatus_Code,
   MapMergeMode,
   PadTeardropMode,
   PadstackPresence,
@@ -737,24 +738,29 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
   cmdTest(
     "CreateDocument",
     async () => {
-      // Only boards and schematics can be created, and a path is required
-      const kind = await cmd.createDocument(c(), { type: DocumentType.DOCTYPE_FOOTPRINT, path: join(tmp.dir, "x") }).then(
-        () => undefined,
-        (e: unknown) => e,
-      );
-      expect(KiCadApiError.is(kind, ApiStatusCode.AS_UNIMPLEMENTED)).toBe(true);
+      // Footprints and symbols are created in a library, so a path is refused
+      const kind = await cmd
+        .createDocument(c(), { type: DocumentType.DOCTYPE_FOOTPRINT, target: { case: "path", value: join(tmp.dir, "x") } })
+        .then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+      expect(KiCadApiError.is(kind, ApiStatusCode.AS_BAD_REQUEST)).toBe(true);
       // In-memory creation (nothing written until SaveDocument) on the scratch server
       const s = await scratchServer();
       const dir = join(scratchDir, "created");
       await mkdir(dir, { recursive: true });
-      const r = await cmd.createDocument(s.kicad.client, { type: DocumentType.DOCTYPE_PCB, path: join(dir, "created") });
+      const r = await cmd.createDocument(s.kicad.client, {
+        type: DocumentType.DOCTYPE_PCB,
+        target: { case: "path", value: join(dir, "created") },
+      });
       expect(r.document?.type).toBe(DocumentType.DOCTYPE_PCB);
       expect(r.document?.project?.name).toBe("created");
       expect(existsSync(join(dir, "created.kicad_pcb"))).toBe(false);
       await cmd.saveDocument(s.kicad.client, { document: r.document });
       expect(existsSync(join(dir, "created.kicad_pcb"))).toBe(true);
       await cmd.closeAllDocuments(s.kicad.client, {}).catch(() => {});
-      return "footprint refused (AS_UNIMPLEMENTED); board created in memory, written by SaveDocument";
+      return "footprint by path refused (AS_BAD_REQUEST); board created in memory, written by SaveDocument";
     },
     120_000,
   );
@@ -807,7 +813,10 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
       await cmd.closeAllDocuments(s.kicad.client, { force: true });
       const dir = join(scratchDir, "saveas");
       await mkdir(dir, { recursive: true });
-      const r = await cmd.createDocument(s.kicad.client, { type: DocumentType.DOCTYPE_PCB, path: join(dir, "saveas") });
+      const r = await cmd.createDocument(s.kicad.client, {
+        type: DocumentType.DOCTYPE_PCB,
+        target: { case: "path", value: join(dir, "saveas") },
+      });
       const out = join(dir, "renamed.kicad_pcb");
       await cmd.saveDocumentAs(s.kicad.client, { document: r.document, path: out });
       expect(existsSync(out)).toBe(true);
@@ -1673,9 +1682,60 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     });
     expect(r.code).toBe(1);
   });
-  // Upstream defines these library-table protos but serves no handler for them yet
+  // KiCad's own library table commands (LibraryTableEntry); the *TableRow commands below are the fork's
+  const confEntry = () => ({
+    nickname: "conf_entry",
+    uri: "${KIPRJMOD}/conf_entry.pretty",
+    type: CommonLibraryType.LT_FOOTPRINT,
+    scope: CommonLibraryTableScope.LTS_PROJECT,
+  });
+  const confEntryRow = async () => {
+    const r = await cmd.getLibraryTable(c(), { type: CommonLibraryType.LT_FOOTPRINT, scope: CommonLibraryTableScope.LTS_PROJECT });
+    return r.rows.find((row) => row.nickname === "conf_entry");
+  };
+  cmdTest("AddLibraryTableEntry", async () => {
+    const req = { entry: confEntry(), scope: CommonLibraryTableScope.LTS_PROJECT };
+    expect((await cmd.addLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect((await cmd.addLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_ALREADY_EXISTS);
+    return "row added; a second add answers LCS_ALREADY_EXISTS";
+  });
+  cmdTest("GetLibraryTable", async () => {
+    const row = await confEntryRow();
+    expect(row?.uri).toBe("${KIPRJMOD}/conf_entry.pretty");
+    const expanded = await cmd.getLibraryTable(c(), {
+      type: CommonLibraryType.LT_FOOTPRINT,
+      scope: CommonLibraryTableScope.LTS_PROJECT,
+      substituted: true,
+    });
+    expect(expanded.rows.find((x) => x.nickname === "conf_entry")?.uri).toBe(join(tmp.dir, "conf_entry.pretty"));
+    return `${expanded.rows.length} project footprint rows; URIs raw or substituted`;
+  });
+  cmdTest("CreateLibrary", async () => {
+    const req = { type: CommonLibraryType.LT_FOOTPRINT, scope: CommonLibraryTableScope.LTS_PROJECT, nickname: "conf_entry" };
+    expect(existsSync(join(tmp.dir, "conf_entry.pretty"))).toBe(false);
+    expect((await cmd.createLibrary(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect(existsSync(join(tmp.dir, "conf_entry.pretty"))).toBe(true);
+    const unknown = await cmd.createLibrary(c(), { ...req, nickname: "no_such_row" });
+    expect(unknown.code).toBe(LibraryCommandStatus_Code.LCS_NOT_FOUND);
+    return "files created for the existing row; no row answers LCS_NOT_FOUND";
+  });
+  cmdTest("UpdateLibraryTableEntry", async () => {
+    const r = await cmd.updateLibraryTableEntry(c(), {
+      entry: { ...confEntry(), description: "updated by the API" },
+      scope: CommonLibraryTableScope.LTS_PROJECT,
+    });
+    expect(r.code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect((await confEntryRow())?.description).toBe("updated by the API");
+  });
+  cmdTest("DeleteLibraryTableEntry", async () => {
+    const req = { type: CommonLibraryType.LT_FOOTPRINT, scope: CommonLibraryTableScope.LTS_PROJECT, nickname: "conf_entry" };
+    expect((await cmd.deleteLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect(await confEntryRow()).toBeUndefined();
+    expect((await cmd.deleteLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_NOT_FOUND);
+    return "row removed; removing it twice answers LCS_NOT_FOUND";
+  });
+  // Upstream defines this proto but serves no handler for it yet
   for (const [name, send] of [
-    ["GetLibraryTable", () => cmd.getLibraryTable(c(), { type: CommonLibraryType.LT_FOOTPRINT })],
     ["SearchLibraries", () => cmd.searchLibraries(c(), { type: CommonLibraryType.LT_FOOTPRINT, query: "0603" })],
   ] as const) {
     cmdTest(name, async () => {
@@ -1687,6 +1747,31 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
       record(name, "skip", "unregistered: no handler upstream yet (AS_UNHANDLED)");
     });
   }
+  cmdTest("CheckItemCollisions", async () => {
+    const fp = (await board.getFootprints())[0]!;
+    const layers = [BoardLayer.BL_F_Cu];
+    const track = (at: { x: number; y: number }) => {
+      const t = new Track();
+      t.start = at;
+      t.end = { x: at.x + mm(0.1), y: at.y };
+      t.width = mm(0.2);
+      t.layerId = BoardLayer.BL_F_Cu;
+      return t;
+    };
+    // One track over a pad of an existing footprint, one far off the board
+    const pad = fp.pads[0]!;
+    const r = await cmd.checkItemCollisions(c(), {
+      board: board.specifier,
+      queries: [track(pad.position), track({ x: mm(-900), y: mm(-900) })].map((t) => ({
+        item: { source: { case: "proposed" as const, value: t.toAny() } },
+        layers,
+      })),
+    });
+    expect(r.results.length).toBe(2);
+    expect(r.results[0]!.collisions.length).toBeGreaterThan(0);
+    expect(r.results[1]!.collisions).toEqual([]);
+    return `a track over ${fp.reference} pad ${pad.number} hits ${r.results[0]!.collisions.length} item(s); off the board none`;
+  });
   cmdTest("PlaceFootprintFromLibrary", async () => {
     const r = await cmd.placeFootprintFromLibrary(c(), {
       header: board.header(),
@@ -1739,7 +1824,7 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect(KiCadApiError.is(missing, ApiStatusCode.AS_BAD_REQUEST)).toBe(true);
     return `Resistor_SMD:R_0603_1608Metric -> LibFootprint (${lf.padCount} pads, ${lf.items.length} items); Device:${symName} -> LibSymbol (${ls.pins.length} pins, ${ls.unitCount} unit(s)); missing entry AS_BAD_REQUEST`;
   });
-  cmdTest("CreateLibrary", async () => {
+  cmdTest("CreateLibraryInTable", async () => {
     const fpRow = await k().libraries.footprints.createLibrary({ nickname: "conf_fp", scope: "project", description: "conformance" });
     expect(fpRow.nickname).toBe("conf_fp");
     expect(fpRow.scope).toBe(2);

@@ -16,8 +16,8 @@ import { FakeTransport, fail, reply } from "./fake-transport";
 
 describe("versioned searchable IPC catalog", () => {
   test("covers every supported command and searches independent facets", () => {
-    expect(IPC_CATALOG).toHaveLength(195);
-    expect(IPC_CATALOG.filter((entry) => entry.headless === "ok")).toHaveLength(177);
+    expect(IPC_CATALOG).toHaveLength(200);
+    expect(IPC_CATALOG.filter((entry) => entry.headless === "ok")).toHaveLength(183);
     for (const operation of [
       "UpdateBoardFromSchematic",
       "UpdateSchematicFromBoard",

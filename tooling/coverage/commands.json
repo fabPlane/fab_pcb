@@ -636,6 +636,16 @@
     "headless": "ok"
   },
   {
+    "command": "AddLibraryTableEntry",
+    "group": "common/library",
+    "requestType": "kiapi.common.commands.AddLibraryTableEntry",
+    "responseType": "kiapi.common.types.LibraryCommandStatus",
+    "handlers": [
+      "libraries"
+    ],
+    "headless": "ok"
+  },
+  {
     "command": "AddLibraryTableRow",
     "group": "common/library",
     "requestType": "kiapi.common.commands.AddLibraryTableRow",
@@ -649,6 +659,16 @@
     "command": "CreateLibrary",
     "group": "common/library",
     "requestType": "kiapi.common.commands.CreateLibrary",
+    "responseType": "kiapi.common.types.LibraryCommandStatus",
+    "handlers": [
+      "libraries"
+    ],
+    "headless": "ok"
+  },
+  {
+    "command": "CreateLibraryInTable",
+    "group": "common/library",
+    "requestType": "kiapi.common.commands.CreateLibraryInTable",
     "responseType": "kiapi.common.commands.LibraryTableRow",
     "handlers": [
       "library"
@@ -662,6 +682,16 @@
     "responseType": "google.protobuf.Empty",
     "handlers": [
       "library"
+    ],
+    "headless": "ok"
+  },
+  {
+    "command": "DeleteLibraryTableEntry",
+    "group": "common/library",
+    "requestType": "kiapi.common.commands.DeleteLibraryTableEntry",
+    "responseType": "kiapi.common.types.LibraryCommandStatus",
+    "handlers": [
+      "libraries"
     ],
     "headless": "ok"
   },
@@ -709,9 +739,11 @@
     "command": "GetLibraryTable",
     "group": "common/library",
     "requestType": "kiapi.common.commands.GetLibraryTable",
-    "responseType": null,
-    "handlers": [],
-    "headless": "unregistered"
+    "responseType": "kiapi.common.commands.LibraryTableResponse",
+    "handlers": [
+      "libraries"
+    ],
+    "headless": "ok"
   },
   {
     "command": "GetLibraryTables",
@@ -800,6 +832,16 @@
     "responseType": null,
     "handlers": [],
     "headless": "unregistered"
+  },
+  {
+    "command": "UpdateLibraryTableEntry",
+    "group": "common/library",
+    "requestType": "kiapi.common.commands.UpdateLibraryTableEntry",
+    "responseType": "kiapi.common.types.LibraryCommandStatus",
+    "handlers": [
+      "libraries"
+    ],
+    "headless": "ok"
   },
   {
     "command": "GetAppSettings",
@@ -1059,6 +1101,16 @@
     "responseType": "kiapi.board.commands.AutoplaceFootprintsResponse",
     "handlers": [
       "pcb"
+    ],
+    "headless": "ok"
+  },
+  {
+    "command": "CheckItemCollisions",
+    "group": "board/commands",
+    "requestType": "kiapi.board.commands.CheckItemCollisions",
+    "responseType": "kiapi.board.commands.ItemCollisionsResponse",
+    "handlers": [
+      "board"
     ],
     "headless": "ok"
   },
