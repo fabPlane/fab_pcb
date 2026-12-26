@@ -22,7 +22,7 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { DocumentSpecifier, DocumentSpecifierJson, DocumentType, DocumentTypeJson, MapMergeMode, MapMergeModeJson, ProjectSpecifier, ProjectSpecifierJson } from "../types/base_types_pb.js";
+import type { DocumentSpecifier, DocumentSpecifierJson, DocumentType, DocumentTypeJson, LibraryIdentifier, LibraryIdentifierJson, MapMergeMode, MapMergeModeJson, ProjectSpecifier, ProjectSpecifierJson } from "../types/base_types_pb.js";
 import { file_common_types_base_types } from "../types/base_types_pb.js";
 import type { NetClass, NetClassAssignment, NetClassAssignmentJson, NetClassJson, NetClassPatternAssignment, NetClassPatternAssignmentJson, TextVariables, TextVariablesJson } from "../types/project_settings_pb.js";
 import { file_common_types_project_settings } from "../types/project_settings_pb.js";
@@ -32,7 +32,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file common/commands/project_commands.proto.
  */
 export const file_common_commands_project_commands: GenFile = /*@__PURE__*/
-  fileDesc("CiZjb21tb24vY29tbWFuZHMvcHJvamVjdF9jb21tYW5kcy5wcm90bxIVa2lhcGkuY29tbW9uLmNvbW1hbmRzIkYKDUdldE5ldENsYXNzZXMSNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyIkkKEk5ldENsYXNzZXNSZXNwb25zZRIzCgtuZXRfY2xhc3NlcxgBIAMoCzIeLmtpYXBpLmNvbW1vbi5wcm9qZWN0Lk5ldENsYXNzIrEBCg1TZXROZXRDbGFzc2VzEjMKC25ldF9jbGFzc2VzGAEgAygLMh4ua2lhcGkuY29tbW9uLnByb2plY3QuTmV0Q2xhc3MSNAoKbWVyZ2VfbW9kZRgDIAEoDjIgLmtpYXBpLmNvbW1vbi50eXBlcy5NYXBNZXJnZU1vZGUSNQoHcHJvamVjdBgEIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyIk8KFkdldE5ldENsYXNzQXNzaWdubWVudHMSNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyIqoBChtOZXRDbGFzc0Fzc2lnbm1lbnRzUmVzcG9uc2USPQoLYXNzaWdubWVudHMYASADKAsyKC5raWFwaS5jb21tb24ucHJvamVjdC5OZXRDbGFzc0Fzc2lnbm1lbnQSTAoTcGF0dGVybl9hc3NpZ25tZW50cxgCIAMoCzIvLmtpYXBpLmNvbW1vbi5wcm9qZWN0Lk5ldENsYXNzUGF0dGVybkFzc2lnbm1lbnQikgIKFlNldE5ldENsYXNzQXNzaWdubWVudHMSNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyEjQKCm1lcmdlX21vZGUYAiABKA4yIC5raWFwaS5jb21tb24udHlwZXMuTWFwTWVyZ2VNb2RlEj0KC2Fzc2lnbm1lbnRzGAMgAygLMigua2lhcGkuY29tbW9uLnByb2plY3QuTmV0Q2xhc3NBc3NpZ25tZW50EkwKE3BhdHRlcm5fYXNzaWdubWVudHMYBCADKAsyLy5raWFwaS5jb21tb24ucHJvamVjdC5OZXRDbGFzc1BhdHRlcm5Bc3NpZ25tZW50InUKE0V4cGFuZFRleHRWYXJpYWJsZXMSNwoIZG9jdW1lbnQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXISDAoEdGV4dBgCIAMoCRIXCg9leHBhbmRfZW52X3ZhcnMYAyABKAgiKwobRXhwYW5kVGV4dFZhcmlhYmxlc1Jlc3BvbnNlEgwKBHRleHQYASADKAkiSwoQR2V0VGV4dFZhcmlhYmxlcxI3Cghkb2N1bWVudBgBIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFNwZWNpZmllciK5AQoQU2V0VGV4dFZhcmlhYmxlcxI3Cghkb2N1bWVudBgBIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFNwZWNpZmllchI2Cgl2YXJpYWJsZXMYAiABKAsyIy5raWFwaS5jb21tb24ucHJvamVjdC5UZXh0VmFyaWFibGVzEjQKCm1lcmdlX21vZGUYAyABKA4yIC5raWFwaS5jb21tb24udHlwZXMuTWFwTWVyZ2VNb2RlIkwKDE9wZW5Eb2N1bWVudBIuCgR0eXBlGAEgASgOMiAua2lhcGkuY29tbW9uLnR5cGVzLkRvY3VtZW50VHlwZRIMCgRwYXRoGAIgASgJIk8KFE9wZW5Eb2N1bWVudFJlc3BvbnNlEjcKCGRvY3VtZW50GAEgASgLMiUua2lhcGkuY29tbW9uLnR5cGVzLkRvY3VtZW50U3BlY2lmaWVyIkgKDUNsb3NlRG9jdW1lbnQSNwoIZG9jdW1lbnQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXIiIgoRQ2xvc2VBbGxEb2N1bWVudHMSDQoFZm9yY2UYASABKAgiRwoMU2F2ZURvY3VtZW50EjcKCGRvY3VtZW50GAEgASgLMiUua2lhcGkuY29tbW9uLnR5cGVzLkRvY3VtZW50U3BlY2lmaWVyInMKCk5ld1Byb2plY3QSDAoEcGF0aBgBIAEoCRIaCg10ZW1wbGF0ZV9wYXRoGAIgASgJSACIAQESDAoEb3BlbhgDIAEoCBIbChNza2lwX3N0dWJfZG9jdW1lbnRzGAQgASgIQhAKDl90ZW1wbGF0ZV9wYXRoIksKC05ld0RvY3VtZW50Ei4KBHR5cGUYASABKA4yIC5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRUeXBlEgwKBHBhdGgYAiABKAkiowEKC1Byb2plY3RGaWxlEgwKBHBhdGgYASABKAkSNAoEa2luZBgCIAEoDjImLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5Qcm9qZWN0RmlsZVR5cGUSLgoEdHlwZRgDIAEoDjIgLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFR5cGUSDwoHaXNfb3BlbhgEIAEoCBIPCgdpc19yb290GAUgASgIIhAKDkdldFByb2plY3RJbmZvIpcBChNQcm9qZWN0SW5mb1Jlc3BvbnNlEjUKB3Byb2plY3QYASABKAsyJC5raWFwaS5jb21tb24udHlwZXMuUHJvamVjdFNwZWNpZmllchIWCg5raWNhZF9wcm9fcGF0aBgCIAEoCRIxCgVmaWxlcxgDIAMoCzIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5Qcm9qZWN0RmlsZSJOCg5DcmVhdGVEb2N1bWVudBIuCgR0eXBlGAEgASgOMiAua2lhcGkuY29tbW9uLnR5cGVzLkRvY3VtZW50VHlwZRIMCgRwYXRoGAIgASgJKpICCg9Qcm9qZWN0RmlsZVR5cGUSDwoLUEZUX1VOS05PV04QABIPCgtQRlRfUFJPSkVDVBABEhEKDVBGVF9TQ0hFTUFUSUMQAhILCgdQRlRfUENCEAMSFAoQUEZUX0RFU0lHTl9SVUxFUxAEEhYKElBGVF9MT0NBTF9TRVRUSU5HUxAFEhYKElBGVF9TWU1CT0xfTElCUkFSWRAGEhkKFVBGVF9GT09UUFJJTlRfTElCUkFSWRAHEhgKFFBGVF9TWU1CT0xfTElCX1RBQkxFEAgSGwoXUEZUX0ZPT1RQUklOVF9MSUJfVEFCTEUQCRIVChFQRlRfRFJBV0lOR19TSEVFVBAKEg4KClBGVF9KT0JTRVQQC2IGcHJvdG8z", [file_common_types_base_types, file_common_types_project_settings]);
+  fileDesc("CiZjb21tb24vY29tbWFuZHMvcHJvamVjdF9jb21tYW5kcy5wcm90bxIVa2lhcGkuY29tbW9uLmNvbW1hbmRzIkYKDUdldE5ldENsYXNzZXMSNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyIkkKEk5ldENsYXNzZXNSZXNwb25zZRIzCgtuZXRfY2xhc3NlcxgBIAMoCzIeLmtpYXBpLmNvbW1vbi5wcm9qZWN0Lk5ldENsYXNzIrEBCg1TZXROZXRDbGFzc2VzEjMKC25ldF9jbGFzc2VzGAEgAygLMh4ua2lhcGkuY29tbW9uLnByb2plY3QuTmV0Q2xhc3MSNAoKbWVyZ2VfbW9kZRgDIAEoDjIgLmtpYXBpLmNvbW1vbi50eXBlcy5NYXBNZXJnZU1vZGUSNQoHcHJvamVjdBgEIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyIk8KFkdldE5ldENsYXNzQXNzaWdubWVudHMSNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyIqoBChtOZXRDbGFzc0Fzc2lnbm1lbnRzUmVzcG9uc2USPQoLYXNzaWdubWVudHMYASADKAsyKC5raWFwaS5jb21tb24ucHJvamVjdC5OZXRDbGFzc0Fzc2lnbm1lbnQSTAoTcGF0dGVybl9hc3NpZ25tZW50cxgCIAMoCzIvLmtpYXBpLmNvbW1vbi5wcm9qZWN0Lk5ldENsYXNzUGF0dGVybkFzc2lnbm1lbnQikgIKFlNldE5ldENsYXNzQXNzaWdubWVudHMSNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyEjQKCm1lcmdlX21vZGUYAiABKA4yIC5raWFwaS5jb21tb24udHlwZXMuTWFwTWVyZ2VNb2RlEj0KC2Fzc2lnbm1lbnRzGAMgAygLMigua2lhcGkuY29tbW9uLnByb2plY3QuTmV0Q2xhc3NBc3NpZ25tZW50EkwKE3BhdHRlcm5fYXNzaWdubWVudHMYBCADKAsyLy5raWFwaS5jb21tb24ucHJvamVjdC5OZXRDbGFzc1BhdHRlcm5Bc3NpZ25tZW50InUKE0V4cGFuZFRleHRWYXJpYWJsZXMSNwoIZG9jdW1lbnQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXISDAoEdGV4dBgCIAMoCRIXCg9leHBhbmRfZW52X3ZhcnMYAyABKAgiKwobRXhwYW5kVGV4dFZhcmlhYmxlc1Jlc3BvbnNlEgwKBHRleHQYASADKAkiSwoQR2V0VGV4dFZhcmlhYmxlcxI3Cghkb2N1bWVudBgBIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFNwZWNpZmllciK5AQoQU2V0VGV4dFZhcmlhYmxlcxI3Cghkb2N1bWVudBgBIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFNwZWNpZmllchI2Cgl2YXJpYWJsZXMYAiABKAsyIy5raWFwaS5jb21tb24ucHJvamVjdC5UZXh0VmFyaWFibGVzEjQKCm1lcmdlX21vZGUYAyABKA4yIC5raWFwaS5jb21tb24udHlwZXMuTWFwTWVyZ2VNb2RlIpUBCgxPcGVuRG9jdW1lbnQSLgoEdHlwZRgBIAEoDjIgLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFR5cGUSDgoEcGF0aBgCIAEoCUgAEjsKCmxpYnJhcnlfaWQYAyABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXJIAEIICgZ0YXJnZXQiTwoUT3BlbkRvY3VtZW50UmVzcG9uc2USNwoIZG9jdW1lbnQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXIiSAoNQ2xvc2VEb2N1bWVudBI3Cghkb2N1bWVudBgBIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFNwZWNpZmllciIiChFDbG9zZUFsbERvY3VtZW50cxINCgVmb3JjZRgBIAEoCCJHCgxTYXZlRG9jdW1lbnQSNwoIZG9jdW1lbnQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXIicwoKTmV3UHJvamVjdBIMCgRwYXRoGAEgASgJEhoKDXRlbXBsYXRlX3BhdGgYAiABKAlIAIgBARIMCgRvcGVuGAMgASgIEhsKE3NraXBfc3R1Yl9kb2N1bWVudHMYBCABKAhCEAoOX3RlbXBsYXRlX3BhdGgiSwoLTmV3RG9jdW1lbnQSLgoEdHlwZRgBIAEoDjIgLmtpYXBpLmNvbW1vbi50eXBlcy5Eb2N1bWVudFR5cGUSDAoEcGF0aBgCIAEoCSKjAQoLUHJvamVjdEZpbGUSDAoEcGF0aBgBIAEoCRI0CgRraW5kGAIgASgOMiYua2lhcGkuY29tbW9uLmNvbW1hbmRzLlByb2plY3RGaWxlVHlwZRIuCgR0eXBlGAMgASgOMiAua2lhcGkuY29tbW9uLnR5cGVzLkRvY3VtZW50VHlwZRIPCgdpc19vcGVuGAQgASgIEg8KB2lzX3Jvb3QYBSABKAgiEAoOR2V0UHJvamVjdEluZm8ilwEKE1Byb2plY3RJbmZvUmVzcG9uc2USNQoHcHJvamVjdBgBIAEoCzIkLmtpYXBpLmNvbW1vbi50eXBlcy5Qcm9qZWN0U3BlY2lmaWVyEhYKDmtpY2FkX3Byb19wYXRoGAIgASgJEjEKBWZpbGVzGAMgAygLMiIua2lhcGkuY29tbW9uLmNvbW1hbmRzLlByb2plY3RGaWxlIpcBCg5DcmVhdGVEb2N1bWVudBIuCgR0eXBlGAEgASgOMiAua2lhcGkuY29tbW9uLnR5cGVzLkRvY3VtZW50VHlwZRIOCgRwYXRoGAIgASgJSAASOwoKbGlicmFyeV9pZBgDIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5SWRlbnRpZmllckgAQggKBnRhcmdldCqSAgoPUHJvamVjdEZpbGVUeXBlEg8KC1BGVF9VTktOT1dOEAASDwoLUEZUX1BST0pFQ1QQARIRCg1QRlRfU0NIRU1BVElDEAISCwoHUEZUX1BDQhADEhQKEFBGVF9ERVNJR05fUlVMRVMQBBIWChJQRlRfTE9DQUxfU0VUVElOR1MQBRIWChJQRlRfU1lNQk9MX0xJQlJBUlkQBhIZChVQRlRfRk9PVFBSSU5UX0xJQlJBUlkQBxIYChRQRlRfU1lNQk9MX0xJQl9UQUJMRRAIEhsKF1BGVF9GT09UUFJJTlRfTElCX1RBQkxFEAkSFQoRUEZUX0RSQVdJTkdfU0hFRVQQChIOCgpQRlRfSk9CU0VUEAtiBnByb3RvMw", [file_common_types_base_types, file_common_types_project_settings]);
 
 /**
  * @generated from message kiapi.common.commands.GetNetClasses
@@ -501,9 +501,25 @@ export type OpenDocument = Message<"kiapi.common.commands.OpenDocument"> & {
   type: DocumentType;
 
   /**
-   * @generated from field: string path = 2;
+   * @generated from oneof kiapi.common.commands.OpenDocument.target
    */
-  path: string;
+  target: {
+    /**
+     * File path for DOCTYPE_PCB, DOCTYPE_SCHEMATIC, and DOCTYPE_PROJECT
+     *
+     * @generated from field: string path = 2;
+     */
+    value: string;
+    case: "path";
+  } | {
+    /**
+     * Library item for DOCTYPE_FOOTPRINT and DOCTYPE_SYMBOL
+     *
+     * @generated from field: kiapi.common.types.LibraryIdentifier library_id = 3;
+     */
+    value: LibraryIdentifier;
+    case: "libraryId";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
@@ -521,9 +537,18 @@ export type OpenDocumentJson = {
   type?: DocumentTypeJson;
 
   /**
+   * File path for DOCTYPE_PCB, DOCTYPE_SCHEMATIC, and DOCTYPE_PROJECT
+   *
    * @generated from field: string path = 2;
    */
   path?: string;
+
+  /**
+   * Library item for DOCTYPE_FOOTPRINT and DOCTYPE_SYMBOL
+   *
+   * @generated from field: kiapi.common.types.LibraryIdentifier library_id = 3;
+   */
+  libraryId?: LibraryIdentifierJson;
 };
 
 /**
@@ -978,8 +1003,7 @@ export const ProjectInfoResponseSchema: GenMessage<ProjectInfoResponse, {jsonTyp
 
 /**
  * Creates a new document (in memory; does not save to disk)
- * Currently board and schematic files can be created.  A project will be created
- * for the document if it doesn't already exist.
+ * A project will be created for the board and schematic docuemnts if it doesn't already exist.
  * Will return an error if the current document is unsaved: save or revert first
  * Returns OpenDocumentResponse
  * Since: 11.0
@@ -993,15 +1017,31 @@ export type CreateDocument = Message<"kiapi.common.commands.CreateDocument"> & {
   type: DocumentType;
 
   /**
-   * @generated from field: string path = 2;
+   * @generated from oneof kiapi.common.commands.CreateDocument.target
    */
-  path: string;
+  target: {
+    /**
+     * File path for DOCTYPE_PCB and DOCTYPE_SCHEMATIC
+     *
+     * @generated from field: string path = 2;
+     */
+    value: string;
+    case: "path";
+  } | {
+    /**
+     * Library item for DOCTYPE_FOOTPRINT and DOCTYPE_SYMBOL.
+     * The library must already exist and be writable.
+     *
+     * @generated from field: kiapi.common.types.LibraryIdentifier library_id = 3;
+     */
+    value: LibraryIdentifier;
+    case: "libraryId";
+  } | { case: undefined; value?: undefined };
 };
 
 /**
  * Creates a new document (in memory; does not save to disk)
- * Currently board and schematic files can be created.  A project will be created
- * for the document if it doesn't already exist.
+ * A project will be created for the board and schematic docuemnts if it doesn't already exist.
  * Will return an error if the current document is unsaved: save or revert first
  * Returns OpenDocumentResponse
  * Since: 11.0
@@ -1015,9 +1055,19 @@ export type CreateDocumentJson = {
   type?: DocumentTypeJson;
 
   /**
+   * File path for DOCTYPE_PCB and DOCTYPE_SCHEMATIC
+   *
    * @generated from field: string path = 2;
    */
   path?: string;
+
+  /**
+   * Library item for DOCTYPE_FOOTPRINT and DOCTYPE_SYMBOL.
+   * The library must already exist and be writable.
+   *
+   * @generated from field: kiapi.common.types.LibraryIdentifier library_id = 3;
+   */
+  libraryId?: LibraryIdentifierJson;
 };
 
 /**

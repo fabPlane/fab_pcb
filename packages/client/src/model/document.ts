@@ -284,7 +284,7 @@ export abstract class Document {
   async saveCopy(path: string, opts: { overwrite?: boolean; includeProject?: boolean } = {}): Promise<void> {
     await cmd.saveCopyOfDocument(this.client, {
       document: this.specifier,
-      path,
+      target: { case: "path", value: path },
       options: { overwrite: opts.overwrite ?? false, includeProject: opts.includeProject ?? false },
     });
   }

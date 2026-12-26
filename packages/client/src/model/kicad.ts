@@ -27,7 +27,7 @@ import type { Transport } from "../transport/types";
 import { Board } from "./board";
 import { FootprintDocument } from "./footprint-doc";
 import { Job } from "./jobs";
-import { Libraries } from "./libraries";
+import { Libraries, toLibraryId } from "./libraries";
 import { Project } from "./project";
 import { Schematic } from "./schematic";
 import { Settings } from "./settings";
@@ -120,9 +120,16 @@ export class KiCad {
 
   // --- documents -------------------------------------------------------------------------------------
 
-  /** Raw `OpenDocument`; returns the specifier KiCad assigned. */
+  /**
+   * `OpenDocument`; returns the specifier KiCad assigned. `path` is a file, except for footprints
+   * and symbols, which KiCad opens by library id: pass `nickname:name`.
+   */
   async openDocument(type: DocumentType, path: string): Promise<DocumentSpecifier> {
-    const res = await cmd.openDocument(this.client, { type, path });
+    const inLibrary = type === DocumentType.DOCTYPE_FOOTPRINT || type === DocumentType.DOCTYPE_SYMBOL;
+    const res = await cmd.openDocument(this.client, {
+      type,
+      target: inLibrary ? { case: "libraryId", value: toLibraryId(path) } : { case: "path", value: path },
+    });
     return res.document ?? create(DocumentSpecifierSchema, { type });
   }
 

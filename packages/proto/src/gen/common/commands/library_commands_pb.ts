@@ -59,7 +59,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file common/commands/library_commands.proto.
  */
 export const file_common_commands_library_commands: GenFile = /*@__PURE__*/
-  fileDesc("CiZjb21tb24vY29tbWFuZHMvbGlicmFyeV9jb21tYW5kcy5wcm90bxIVa2lhcGkuY29tbW9uLmNvbW1hbmRzIu8BCg9MaWJyYXJ5VGFibGVSb3cSEAoIbmlja25hbWUYASABKAkSCwoDdXJpGAIgASgJEgwKBHR5cGUYAyABKAkSDwoHb3B0aW9ucxgEIAEoCRITCgtkZXNjcmlwdGlvbhgFIAEoCRI3CgVzY29wZRgGIAEoDjIoLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VGFibGVTY29wZRIPCgdlbmFibGVkGAcgASgIEg4KBmhpZGRlbhgIIAEoCBIKCgJvaxgJIAEoCBINCgVlcnJvchgKIAEoCRIUCgxyZXNvbHZlZF91cmkYCyABKAkifQoQR2V0TGlicmFyeVRhYmxlcxIwCgR0eXBlGAEgASgOMiIua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUeXBlEjcKBXNjb3BlGAIgASgOMigua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUYWJsZVNjb3BlIlAKGEdldExpYnJhcnlUYWJsZXNSZXNwb25zZRI0CgRyb3dzGAEgAygLMiYua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUYWJsZVJvdyKUAQoSRm9vdHByaW50RW50cnlJbmZvEhEKCXBhZF9jb3VudBgBIAEoDRIYChB1bmlxdWVfcGFkX2NvdW50GAIgASgNEkEKDm1vdW50aW5nX3N0eWxlGAMgASgOMikua2lhcGkuYm9hcmQudHlwZXMuRm9vdHByaW50TW91bnRpbmdTdHlsZRIOCgZtb2RlbHMYBCADKAkiegoPU3ltYm9sRW50cnlJbmZvEhIKCnVuaXRfY291bnQYASABKA0SEAoIaXNfcG93ZXIYAiABKAgSGQoRZm9vdHByaW50X2ZpbHRlcnMYAyADKAkSEwoLcGFyZW50X25hbWUYBCABKAkSEQoJZm9vdHByaW50GAUgASgJIvgBCgxMaWJyYXJ5RW50cnkSMQoCaWQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXISDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghrZXl3b3JkcxgEIAEoCRI+Cglmb290cHJpbnQYBSABKAsyKS5raWFwaS5jb21tb24uY29tbWFuZHMuRm9vdHByaW50RW50cnlJbmZvSAASOAoGc3ltYm9sGAYgASgLMiYua2lhcGkuY29tbW9uLmNvbW1hbmRzLlN5bWJvbEVudHJ5SW5mb0gAQgYKBGluZm8iaAoSTGlzdExpYnJhcnlFbnRyaWVzEjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSEAoIbmlja25hbWUYAiABKAkSDgoGZmlsdGVyGAMgASgJIlIKGkxpc3RMaWJyYXJ5RW50cmllc1Jlc3BvbnNlEjQKB2VudHJpZXMYASADKAsyIy5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeUVudHJ5InUKDkdldExpYnJhcnlJdGVtEjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSMQoCaWQYAiABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIiggEKC0xpYnJhcnlJdGVtEjEKCWZvb3RwcmludBgBIAEoCzIcLmtpYXBpLmJvYXJkLnR5cGVzLkZvb3RwcmludEgAEjgKBnN5bWJvbBgCIAEoCzImLmtpYXBpLnNjaGVtYXRpYy50eXBlcy5TY2hlbWF0aWNTeW1ib2xIAEIGCgRpdGVtIn0KFkdldExpYnJhcnlJdGVtUmVzcG9uc2USMQoCaWQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXISMAoEaXRlbRgCIAEoCzIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5SXRlbSK7AQoPU2F2ZUxpYnJhcnlJdGVtEjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSMQoCaWQYAiABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXISMAoEaXRlbRgDIAEoCzIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5SXRlbRIRCglvdmVyd3JpdGUYBCABKAgiTAoXU2F2ZUxpYnJhcnlJdGVtUmVzcG9uc2USMQoCaWQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIieAoRRGVsZXRlTGlicmFyeUl0ZW0SMAoEdHlwZRgBIAEoDjIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VHlwZRIxCgJpZBgCIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5SWRlbnRpZmllciKuAQoNQ3JlYXRlTGlicmFyeRIwCgR0eXBlGAEgASgOMiIua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUeXBlEhAKCG5pY2tuYW1lGAIgASgJEgsKA3VyaRgDIAEoCRI3CgVzY29wZRgEIAEoDjIoLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VGFibGVTY29wZRITCgtkZXNjcmlwdGlvbhgFIAEoCSLFAQoSQWRkTGlicmFyeVRhYmxlUm93EjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSNwoFc2NvcGUYAiABKA4yKC5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVRhYmxlU2NvcGUSMwoDcm93GAMgASgLMiYua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUYWJsZVJvdxIPCgdyZXBsYWNlGAQgASgIIpQBChVSZW1vdmVMaWJyYXJ5VGFibGVSb3cSMAoEdHlwZRgBIAEoDjIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VHlwZRI3CgVzY29wZRgCIAEoDjIoLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VGFibGVTY29wZRIQCghuaWNrbmFtZRgDIAEoCSINCgtMaXN0V2l6YXJkcyJGChNMaXN0V2l6YXJkc1Jlc3BvbnNlEi8KB3dpemFyZHMYASADKAsyHi5raWFwaS5jb21tb24udHlwZXMuV2l6YXJkSW5mbyJcCglSdW5XaXphcmQSEgoKaWRlbnRpZmllchgBIAEoCRI7CgpwYXJhbWV0ZXJzGAIgASgLMicua2lhcGkuY29tbW9uLnR5cGVzLldpemFyZFBhcmFtZXRlckxpc3QiiwEKD0dldExpYnJhcnlUYWJsZRItCgR0eXBlGAEgASgOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEjQKBXNjb3BlGAIgASgOMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZVNjb3BlEhMKC3N1YnN0aXR1dGVkGAMgASgIInwKFExpYnJhcnlUYWJsZVJlc3BvbnNlEi8KBXRhYmxlGAEgASgLMiAua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZRIzCgRyb3dzGAIgAygLMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZUVudHJ5IoIBChRBZGRMaWJyYXJ5VGFibGVFbnRyeRI0CgVlbnRyeRgBIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VGFibGVFbnRyeRI0CgVzY29wZRgCIAEoDjIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VGFibGVTY29wZSKFAQoXVXBkYXRlTGlicmFyeVRhYmxlRW50cnkSNAoFZW50cnkYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVRhYmxlRW50cnkSNAoFc2NvcGUYAiABKA4yJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVRhYmxlU2NvcGUikAEKF0RlbGV0ZUxpYnJhcnlUYWJsZUVudHJ5Ei0KBHR5cGUYASABKA4yHy5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVR5cGUSEAoIbmlja25hbWUYAiABKAkSNAoFc2NvcGUYAyABKA4yJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVRhYmxlU2NvcGUiegoSR2V0TGlicmFyeVN0YXR1c2VzEi4KBXR5cGVzGAEgAygOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEjQKBXNjb3BlGAIgASgOMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZVNjb3BlIlIKFUxpYnJhcnlTdGF0dXNSZXNwb25zZRI5CglsaWJyYXJpZXMYASADKAsyJi5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVN0YXR1c0VudHJ5IoYBCg1SZWxvYWRMaWJyYXJ5Ei0KBHR5cGUYASABKA4yHy5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVR5cGUSNAoFc2NvcGUYAiABKA4yJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVRhYmxlU2NvcGUSEAoIbmlja25hbWUYAyADKAkiQQoQTG9hZEFsbExpYnJhcmllcxItCgR0eXBlGAEgAygOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlIlIKD0dldExpYnJhcnlJdGVtcxItCgR0eXBlGAEgASgOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEhAKCG5pY2tuYW1lGAIgAygJIkwKFExpYnJhcnlJdGVtc1Jlc3BvbnNlEjQKBWl0ZW1zGAEgAygLMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlJZGVudGlmaWVyIrYBChNHZXRJdGVtc0Zyb21MaWJyYXJ5Ei0KBHR5cGUYASABKA4yHy5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVR5cGUSNwoIZG9jdW1lbnQYAiABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXISNwoIaXRlbV9pZHMYAyADKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIiTwoPU2VhcmNoTGlicmFyaWVzEi0KBHR5cGUYASABKA4yHy5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVR5cGUSDQoFcXVlcnkYAiABKAkiTwoXU2VhcmNoTGlicmFyaWVzUmVzcG9uc2USNAoFaXRlbXMYASADKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIibgoYUGxhY2VGcm9tTGlicmFyeVJlc3BvbnNlEi4KBmhlYWRlchgBIAEoCzIeLmtpYXBpLmNvbW1vbi50eXBlcy5JdGVtSGVhZGVyEiIKBGl0ZW0YAiABKAsyFC5nb29nbGUucHJvdG9idWYuQW55KlMKC0xpYnJhcnlUeXBlEg4KCkxUX1VOS05PV04QABINCglMVF9TWU1CT0wQARIQCgxMVF9GT09UUFJJTlQQAhITCg9MVF9ERVNJR05fQkxPQ0sQAypFChFMaWJyYXJ5VGFibGVTY29wZRIPCgtMVFNfVU5LTk9XThAAEg4KCkxUU19HTE9CQUwQARIPCgtMVFNfUFJPSkVDVBACYgZwcm90bzM", [file_common_types_base_types, file_common_types_wizards, file_board_board_types, file_schematic_schematic_types, file_common_types_library_types, file_google_protobuf_any]);
+  fileDesc("CiZjb21tb24vY29tbWFuZHMvbGlicmFyeV9jb21tYW5kcy5wcm90bxIVa2lhcGkuY29tbW9uLmNvbW1hbmRzIu8BCg9MaWJyYXJ5VGFibGVSb3cSEAoIbmlja25hbWUYASABKAkSCwoDdXJpGAIgASgJEgwKBHR5cGUYAyABKAkSDwoHb3B0aW9ucxgEIAEoCRITCgtkZXNjcmlwdGlvbhgFIAEoCRI3CgVzY29wZRgGIAEoDjIoLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VGFibGVTY29wZRIPCgdlbmFibGVkGAcgASgIEg4KBmhpZGRlbhgIIAEoCBIKCgJvaxgJIAEoCBINCgVlcnJvchgKIAEoCRIUCgxyZXNvbHZlZF91cmkYCyABKAkifQoQR2V0TGlicmFyeVRhYmxlcxIwCgR0eXBlGAEgASgOMiIua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUeXBlEjcKBXNjb3BlGAIgASgOMigua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUYWJsZVNjb3BlIlAKGEdldExpYnJhcnlUYWJsZXNSZXNwb25zZRI0CgRyb3dzGAEgAygLMiYua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUYWJsZVJvdyKUAQoSRm9vdHByaW50RW50cnlJbmZvEhEKCXBhZF9jb3VudBgBIAEoDRIYChB1bmlxdWVfcGFkX2NvdW50GAIgASgNEkEKDm1vdW50aW5nX3N0eWxlGAMgASgOMikua2lhcGkuYm9hcmQudHlwZXMuRm9vdHByaW50TW91bnRpbmdTdHlsZRIOCgZtb2RlbHMYBCADKAkiegoPU3ltYm9sRW50cnlJbmZvEhIKCnVuaXRfY291bnQYASABKA0SEAoIaXNfcG93ZXIYAiABKAgSGQoRZm9vdHByaW50X2ZpbHRlcnMYAyADKAkSEwoLcGFyZW50X25hbWUYBCABKAkSEQoJZm9vdHByaW50GAUgASgJIvgBCgxMaWJyYXJ5RW50cnkSMQoCaWQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXISDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIQCghrZXl3b3JkcxgEIAEoCRI+Cglmb290cHJpbnQYBSABKAsyKS5raWFwaS5jb21tb24uY29tbWFuZHMuRm9vdHByaW50RW50cnlJbmZvSAASOAoGc3ltYm9sGAYgASgLMiYua2lhcGkuY29tbW9uLmNvbW1hbmRzLlN5bWJvbEVudHJ5SW5mb0gAQgYKBGluZm8iaAoSTGlzdExpYnJhcnlFbnRyaWVzEjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSEAoIbmlja25hbWUYAiABKAkSDgoGZmlsdGVyGAMgASgJIlIKGkxpc3RMaWJyYXJ5RW50cmllc1Jlc3BvbnNlEjQKB2VudHJpZXMYASADKAsyIy5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeUVudHJ5InUKDkdldExpYnJhcnlJdGVtEjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSMQoCaWQYAiABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIiggEKC0xpYnJhcnlJdGVtEjEKCWZvb3RwcmludBgBIAEoCzIcLmtpYXBpLmJvYXJkLnR5cGVzLkZvb3RwcmludEgAEjgKBnN5bWJvbBgCIAEoCzImLmtpYXBpLnNjaGVtYXRpYy50eXBlcy5TY2hlbWF0aWNTeW1ib2xIAEIGCgRpdGVtIn0KFkdldExpYnJhcnlJdGVtUmVzcG9uc2USMQoCaWQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXISMAoEaXRlbRgCIAEoCzIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5SXRlbSK7AQoPU2F2ZUxpYnJhcnlJdGVtEjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSMQoCaWQYAiABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXISMAoEaXRlbRgDIAEoCzIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5SXRlbRIRCglvdmVyd3JpdGUYBCABKAgiTAoXU2F2ZUxpYnJhcnlJdGVtUmVzcG9uc2USMQoCaWQYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIieAoRRGVsZXRlTGlicmFyeUl0ZW0SMAoEdHlwZRgBIAEoDjIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VHlwZRIxCgJpZBgCIAEoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5SWRlbnRpZmllciK1AQoUQ3JlYXRlTGlicmFyeUluVGFibGUSMAoEdHlwZRgBIAEoDjIiLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VHlwZRIQCghuaWNrbmFtZRgCIAEoCRILCgN1cmkYAyABKAkSNwoFc2NvcGUYBCABKA4yKC5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVRhYmxlU2NvcGUSEwoLZGVzY3JpcHRpb24YBSABKAkixQEKEkFkZExpYnJhcnlUYWJsZVJvdxIwCgR0eXBlGAEgASgOMiIua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUeXBlEjcKBXNjb3BlGAIgASgOMigua2lhcGkuY29tbW9uLmNvbW1hbmRzLkxpYnJhcnlUYWJsZVNjb3BlEjMKA3JvdxgDIAEoCzImLmtpYXBpLmNvbW1vbi5jb21tYW5kcy5MaWJyYXJ5VGFibGVSb3cSDwoHcmVwbGFjZRgEIAEoCCKUAQoVUmVtb3ZlTGlicmFyeVRhYmxlUm93EjAKBHR5cGUYASABKA4yIi5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVR5cGUSNwoFc2NvcGUYAiABKA4yKC5raWFwaS5jb21tb24uY29tbWFuZHMuTGlicmFyeVRhYmxlU2NvcGUSEAoIbmlja25hbWUYAyABKAkiDQoLTGlzdFdpemFyZHMiRgoTTGlzdFdpemFyZHNSZXNwb25zZRIvCgd3aXphcmRzGAEgAygLMh4ua2lhcGkuY29tbW9uLnR5cGVzLldpemFyZEluZm8iXAoJUnVuV2l6YXJkEhIKCmlkZW50aWZpZXIYASABKAkSOwoKcGFyYW1ldGVycxgCIAEoCzInLmtpYXBpLmNvbW1vbi50eXBlcy5XaXphcmRQYXJhbWV0ZXJMaXN0IosBCg9HZXRMaWJyYXJ5VGFibGUSLQoEdHlwZRgBIAEoDjIfLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VHlwZRI0CgVzY29wZRgCIAEoDjIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VGFibGVTY29wZRITCgtzdWJzdGl0dXRlZBgDIAEoCCJ8ChRMaWJyYXJ5VGFibGVSZXNwb25zZRIvCgV0YWJsZRgBIAEoCzIgLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VGFibGUSMwoEcm93cxgCIAMoCzIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VGFibGVFbnRyeSKCAQoUQWRkTGlicmFyeVRhYmxlRW50cnkSNAoFZW50cnkYASABKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVRhYmxlRW50cnkSNAoFc2NvcGUYAiABKA4yJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVRhYmxlU2NvcGUihQEKF1VwZGF0ZUxpYnJhcnlUYWJsZUVudHJ5EjQKBWVudHJ5GAEgASgLMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZUVudHJ5EjQKBXNjb3BlGAIgASgOMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZVNjb3BlIpABChdEZWxldGVMaWJyYXJ5VGFibGVFbnRyeRItCgR0eXBlGAEgASgOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEhAKCG5pY2tuYW1lGAIgASgJEjQKBXNjb3BlGAMgASgOMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZVNjb3BlInoKEkdldExpYnJhcnlTdGF0dXNlcxIuCgV0eXBlcxgBIAMoDjIfLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VHlwZRI0CgVzY29wZRgCIAEoDjIlLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VGFibGVTY29wZSJSChVMaWJyYXJ5U3RhdHVzUmVzcG9uc2USOQoJbGlicmFyaWVzGAEgAygLMiYua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlTdGF0dXNFbnRyeSKGAQoNUmVsb2FkTGlicmFyeRItCgR0eXBlGAEgASgOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEjQKBXNjb3BlGAIgASgOMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZVNjb3BlEhAKCG5pY2tuYW1lGAMgAygJIkEKEExvYWRBbGxMaWJyYXJpZXMSLQoEdHlwZRgBIAMoDjIfLmtpYXBpLmNvbW1vbi50eXBlcy5MaWJyYXJ5VHlwZSKGAQoNQ3JlYXRlTGlicmFyeRItCgR0eXBlGAEgASgOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEjQKBXNjb3BlGAIgASgOMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUYWJsZVNjb3BlEhAKCG5pY2tuYW1lGAMgASgJIlIKD0dldExpYnJhcnlJdGVtcxItCgR0eXBlGAEgASgOMh8ua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlUeXBlEhAKCG5pY2tuYW1lGAIgAygJIkwKFExpYnJhcnlJdGVtc1Jlc3BvbnNlEjQKBWl0ZW1zGAEgAygLMiUua2lhcGkuY29tbW9uLnR5cGVzLkxpYnJhcnlJZGVudGlmaWVyIrYBChNHZXRJdGVtc0Zyb21MaWJyYXJ5Ei0KBHR5cGUYASABKA4yHy5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVR5cGUSNwoIZG9jdW1lbnQYAiABKAsyJS5raWFwaS5jb21tb24udHlwZXMuRG9jdW1lbnRTcGVjaWZpZXISNwoIaXRlbV9pZHMYAyADKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIiTwoPU2VhcmNoTGlicmFyaWVzEi0KBHR5cGUYASABKA4yHy5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeVR5cGUSDQoFcXVlcnkYAiABKAkiTwoXU2VhcmNoTGlicmFyaWVzUmVzcG9uc2USNAoFaXRlbXMYASADKAsyJS5raWFwaS5jb21tb24udHlwZXMuTGlicmFyeUlkZW50aWZpZXIibgoYUGxhY2VGcm9tTGlicmFyeVJlc3BvbnNlEi4KBmhlYWRlchgBIAEoCzIeLmtpYXBpLmNvbW1vbi50eXBlcy5JdGVtSGVhZGVyEiIKBGl0ZW0YAiABKAsyFC5nb29nbGUucHJvdG9idWYuQW55KlMKC0xpYnJhcnlUeXBlEg4KCkxUX1VOS05PV04QABINCglMVF9TWU1CT0wQARIQCgxMVF9GT09UUFJJTlQQAhITCg9MVF9ERVNJR05fQkxPQ0sQAypFChFMaWJyYXJ5VGFibGVTY29wZRIPCgtMVFNfVU5LTk9XThAAEg4KCkxUU19HTE9CQUwQARIPCgtMVFNfUFJPSkVDVBACYgZwcm90bzM", [file_common_types_base_types, file_common_types_wizards, file_board_board_types, file_schematic_schematic_types, file_common_types_library_types, file_google_protobuf_any]);
 
 /**
  * One row of a library table (sym-lib-table, fp-lib-table, design-block-lib-table)
@@ -926,16 +926,17 @@ export const DeleteLibraryItemSchema: GenMessage<DeleteLibraryItem, {jsonType: D
   messageDesc(file_common_commands_library_commands, 13);
 
 /**
- * Creates an empty library on disk and adds a row for it to the given table.  The uri is used
+ * Adds a row for a new library to the given table and creates the empty library on disk (compare
+ * CreateLibrary, which creates the library of a row that already exists).  The uri is used
  * as written (it may contain ${KIPRJMOD} and other variables); when empty, a KiCad-format
  * library named after the nickname is created in the project folder (project scope) or the
  * user's documents folder (global scope).
  * Returns LibraryTableRow
  * Since 11.0
  *
- * @generated from message kiapi.common.commands.CreateLibrary
+ * @generated from message kiapi.common.commands.CreateLibraryInTable
  */
-export type CreateLibrary = Message<"kiapi.common.commands.CreateLibrary"> & {
+export type CreateLibraryInTable = Message<"kiapi.common.commands.CreateLibraryInTable"> & {
   /**
    * @generated from field: kiapi.common.commands.LibraryType type = 1;
    */
@@ -963,16 +964,17 @@ export type CreateLibrary = Message<"kiapi.common.commands.CreateLibrary"> & {
 };
 
 /**
- * Creates an empty library on disk and adds a row for it to the given table.  The uri is used
+ * Adds a row for a new library to the given table and creates the empty library on disk (compare
+ * CreateLibrary, which creates the library of a row that already exists).  The uri is used
  * as written (it may contain ${KIPRJMOD} and other variables); when empty, a KiCad-format
  * library named after the nickname is created in the project folder (project scope) or the
  * user's documents folder (global scope).
  * Returns LibraryTableRow
  * Since 11.0
  *
- * @generated from message kiapi.common.commands.CreateLibrary
+ * @generated from message kiapi.common.commands.CreateLibraryInTable
  */
-export type CreateLibraryJson = {
+export type CreateLibraryInTableJson = {
   /**
    * @generated from field: kiapi.common.commands.LibraryType type = 1;
    */
@@ -1000,10 +1002,10 @@ export type CreateLibraryJson = {
 };
 
 /**
- * Describes the message kiapi.common.commands.CreateLibrary.
- * Use `create(CreateLibrarySchema)` to create a new message.
+ * Describes the message kiapi.common.commands.CreateLibraryInTable.
+ * Use `create(CreateLibraryInTableSchema)` to create a new message.
  */
-export const CreateLibrarySchema: GenMessage<CreateLibrary, {jsonType: CreateLibraryJson}> = /*@__PURE__*/
+export const CreateLibraryInTableSchema: GenMessage<CreateLibraryInTable, {jsonType: CreateLibraryInTableJson}> = /*@__PURE__*/
   messageDesc(file_common_commands_library_commands, 14);
 
 /**
@@ -1715,6 +1717,77 @@ export const LoadAllLibrariesSchema: GenMessage<LoadAllLibraries, {jsonType: Loa
   messageDesc(file_common_commands_library_commands, 28);
 
 /**
+ * Creates the on-disk library (directory and/or file, according to the plugin) for an
+ * existing row in the given library table.  The row must already exist and the target
+ * path must be writable.
+ * Returns LibraryCommandStatus
+ * Since: 11.0
+ *
+ * @generated from message kiapi.common.commands.CreateLibrary
+ */
+export type CreateLibrary = Message<"kiapi.common.commands.CreateLibrary"> & {
+  /**
+   * Type of library to create
+   *
+   * @generated from field: kiapi.common.types.LibraryType type = 1;
+   */
+  type: LibraryType$1;
+
+  /**
+   * Which table contains the row.  LTS_BOTH is invalid here.
+   *
+   * @generated from field: kiapi.common.types.LibraryTableScope scope = 2;
+   */
+  scope: LibraryTableScope$1;
+
+  /**
+   * Nickname of the existing table row to create
+   *
+   * @generated from field: string nickname = 3;
+   */
+  nickname: string;
+};
+
+/**
+ * Creates the on-disk library (directory and/or file, according to the plugin) for an
+ * existing row in the given library table.  The row must already exist and the target
+ * path must be writable.
+ * Returns LibraryCommandStatus
+ * Since: 11.0
+ *
+ * @generated from message kiapi.common.commands.CreateLibrary
+ */
+export type CreateLibraryJson = {
+  /**
+   * Type of library to create
+   *
+   * @generated from field: kiapi.common.types.LibraryType type = 1;
+   */
+  type?: LibraryTypeJson$1;
+
+  /**
+   * Which table contains the row.  LTS_BOTH is invalid here.
+   *
+   * @generated from field: kiapi.common.types.LibraryTableScope scope = 2;
+   */
+  scope?: LibraryTableScopeJson$1;
+
+  /**
+   * Nickname of the existing table row to create
+   *
+   * @generated from field: string nickname = 3;
+   */
+  nickname?: string;
+};
+
+/**
+ * Describes the message kiapi.common.commands.CreateLibrary.
+ * Use `create(CreateLibrarySchema)` to create a new message.
+ */
+export const CreateLibrarySchema: GenMessage<CreateLibrary, {jsonType: CreateLibraryJson}> = /*@__PURE__*/
+  messageDesc(file_common_commands_library_commands, 29);
+
+/**
  * Requests items contained in a library or set of libraries
  * Returns LibraryItemsResponse
  * Since: 11.0
@@ -1761,7 +1834,7 @@ export type GetLibraryItemsJson = {
  * Use `create(GetLibraryItemsSchema)` to create a new message.
  */
 export const GetLibraryItemsSchema: GenMessage<GetLibraryItems, {jsonType: GetLibraryItemsJson}> = /*@__PURE__*/
-  messageDesc(file_common_commands_library_commands, 29);
+  messageDesc(file_common_commands_library_commands, 30);
 
 /**
  * Since: 11.0
@@ -1796,7 +1869,7 @@ export type LibraryItemsResponseJson = {
  * Use `create(LibraryItemsResponseSchema)` to create a new message.
  */
 export const LibraryItemsResponseSchema: GenMessage<LibraryItemsResponse, {jsonType: LibraryItemsResponseJson}> = /*@__PURE__*/
-  messageDesc(file_common_commands_library_commands, 30);
+  messageDesc(file_common_commands_library_commands, 31);
 
 /**
  * Requests the full content of items contained in a library or set of libraries
@@ -1863,7 +1936,7 @@ export type GetItemsFromLibraryJson = {
  * Use `create(GetItemsFromLibrarySchema)` to create a new message.
  */
 export const GetItemsFromLibrarySchema: GenMessage<GetItemsFromLibrary, {jsonType: GetItemsFromLibraryJson}> = /*@__PURE__*/
-  messageDesc(file_common_commands_library_commands, 31);
+  messageDesc(file_common_commands_library_commands, 32);
 
 /**
  * Requests items matching a search query in the given library scopes
@@ -1914,7 +1987,7 @@ export type SearchLibrariesJson = {
  * Use `create(SearchLibrariesSchema)` to create a new message.
  */
 export const SearchLibrariesSchema: GenMessage<SearchLibraries, {jsonType: SearchLibrariesJson}> = /*@__PURE__*/
-  messageDesc(file_common_commands_library_commands, 32);
+  messageDesc(file_common_commands_library_commands, 33);
 
 /**
  * Since: 11.0
@@ -1949,7 +2022,7 @@ export type SearchLibrariesResponseJson = {
  * Use `create(SearchLibrariesResponseSchema)` to create a new message.
  */
 export const SearchLibrariesResponseSchema: GenMessage<SearchLibrariesResponse, {jsonType: SearchLibrariesResponseJson}> = /*@__PURE__*/
-  messageDesc(file_common_commands_library_commands, 33);
+  messageDesc(file_common_commands_library_commands, 34);
 
 /**
  * Since: 11.0
@@ -1994,7 +2067,7 @@ export type PlaceFromLibraryResponseJson = {
  * Use `create(PlaceFromLibraryResponseSchema)` to create a new message.
  */
 export const PlaceFromLibraryResponseSchema: GenMessage<PlaceFromLibraryResponse, {jsonType: PlaceFromLibraryResponseJson}> = /*@__PURE__*/
-  messageDesc(file_common_commands_library_commands, 34);
+  messageDesc(file_common_commands_library_commands, 35);
 
 /**
  * Since 11.0

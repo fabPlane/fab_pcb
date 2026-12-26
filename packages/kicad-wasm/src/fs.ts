@@ -186,7 +186,7 @@ export async function exportDir(instance: HasFS, memfsDir: string, hostDir: stri
  * KiCad wrote — has to move the bytes across in both directions at every request boundary.
  * `DirMirror` does that with a signature (size + mtime) per file, so a request that changes
  * nothing costs one directory walk on each side and no copying. Directories are mirrored as
- * entries in their own right: `CreateLibrary` makes an empty `foo.pretty/`, and a caller that only
+ * entries in their own right: `CreateLibraryInTable` makes an empty `foo.pretty/`, and a caller that only
  * copied files would never see it appear.
  *
  * The two directions are deliberately asymmetric in who wins: `pushToMemfs()` treats the host as

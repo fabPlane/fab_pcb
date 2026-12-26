@@ -12,6 +12,7 @@ import { cp, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import {
+  AnnotationMatchMode,
   ApiStatusCode,
   AppType,
   Board3DFormat,
@@ -32,6 +33,7 @@ import {
   JobState,
   JobStatus,
   KiCadObjectType,
+  LibraryCommandStatus_Code,
   MapMergeMode,
   PadTeardropMode,
   PadstackPresence,
@@ -736,24 +738,29 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
   cmdTest(
     "CreateDocument",
     async () => {
-      // Only boards and schematics can be created, and a path is required
-      const kind = await cmd.createDocument(c(), { type: DocumentType.DOCTYPE_FOOTPRINT, path: join(tmp.dir, "x") }).then(
-        () => undefined,
-        (e: unknown) => e,
-      );
-      expect(KiCadApiError.is(kind, ApiStatusCode.AS_UNIMPLEMENTED)).toBe(true);
+      // Footprints and symbols are created in a library, so a path is refused
+      const kind = await cmd
+        .createDocument(c(), { type: DocumentType.DOCTYPE_FOOTPRINT, target: { case: "path", value: join(tmp.dir, "x") } })
+        .then(
+          () => undefined,
+          (e: unknown) => e,
+        );
+      expect(KiCadApiError.is(kind, ApiStatusCode.AS_BAD_REQUEST)).toBe(true);
       // In-memory creation (nothing written until SaveDocument) on the scratch server
       const s = await scratchServer();
       const dir = join(scratchDir, "created");
       await mkdir(dir, { recursive: true });
-      const r = await cmd.createDocument(s.kicad.client, { type: DocumentType.DOCTYPE_PCB, path: join(dir, "created") });
+      const r = await cmd.createDocument(s.kicad.client, {
+        type: DocumentType.DOCTYPE_PCB,
+        target: { case: "path", value: join(dir, "created") },
+      });
       expect(r.document?.type).toBe(DocumentType.DOCTYPE_PCB);
       expect(r.document?.project?.name).toBe("created");
       expect(existsSync(join(dir, "created.kicad_pcb"))).toBe(false);
       await cmd.saveDocument(s.kicad.client, { document: r.document });
       expect(existsSync(join(dir, "created.kicad_pcb"))).toBe(true);
       await cmd.closeAllDocuments(s.kicad.client, {}).catch(() => {});
-      return "footprint refused (AS_UNIMPLEMENTED); board created in memory, written by SaveDocument";
+      return "footprint by path refused (AS_BAD_REQUEST); board created in memory, written by SaveDocument";
     },
     120_000,
   );
@@ -806,7 +813,10 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
       await cmd.closeAllDocuments(s.kicad.client, { force: true });
       const dir = join(scratchDir, "saveas");
       await mkdir(dir, { recursive: true });
-      const r = await cmd.createDocument(s.kicad.client, { type: DocumentType.DOCTYPE_PCB, path: join(dir, "saveas") });
+      const r = await cmd.createDocument(s.kicad.client, {
+        type: DocumentType.DOCTYPE_PCB,
+        target: { case: "path", value: join(dir, "saveas") },
+      });
       const out = join(dir, "renamed.kicad_pcb");
       await cmd.saveDocumentAs(s.kicad.client, { document: r.document, path: out });
       expect(existsSync(out)).toBe(true);
@@ -1548,6 +1558,28 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect(await board.variants.names()).not.toContain("V2");
   });
 
+  // Annotation requests must be routed by the destination document type.
+  cmdTest("UpdateBoardFromSchematic", async () => {
+    const error = await cmd
+      .updateBoardFromSchematic(c(), {
+        board: sch.specifier,
+        schematic: sch.specifier,
+        settings: { dryRun: true },
+      })
+      .catch((e: unknown) => e);
+    expect(KiCadApiError.is(error, ApiStatusCode.AS_UNHANDLED)).toBe(true);
+  });
+  cmdTest("UpdateSchematicFromBoard", async () => {
+    const error = await cmd
+      .updateSchematicFromBoard(c(), {
+        schematic: board.specifier,
+        board: board.specifier,
+        settings: { dryRun: true },
+      })
+      .catch((e: unknown) => e);
+    expect(KiCadApiError.is(error, ApiStatusCode.AS_UNHANDLED)).toBe(true);
+  });
+
   // ---- common/crossprobe ---------------------------------------------------------------------------------
   cmdTest("CrossProbeAnnounce", async () => {
     const r = await k().crossProbeAnnounce(FrameType.FT_SCHEMATIC_EDITOR, "/tmp/kicad/nonexistent.sock", "");
@@ -1617,15 +1649,18 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect(r.code).toBe(1); // LCS_OK: the load runs in the background
     return "background load started";
   });
-  cmdTest("GetLibraryStatuses", async () => {
-    // Poll until the project's footprint library has loaded (LLS_LOADED = 3)
+  /** Polls until the project's footprint library has loaded (LLS_LOADED = 3). */
+  const resistorLibraryStatus = async () => {
     let status = 0;
     for (let i = 0; i < 100 && status !== 3; i++) {
       const r = await cmd.getLibraryStatuses(c(), { types: [CommonLibraryType.LT_FOOTPRINT], scope: CommonLibraryTableScope.LTS_PROJECT });
       status = r.libraries.find((l) => l.entry?.nickname === "Resistor_SMD")?.status ?? 0;
       if (status !== 3) await Bun.sleep(100);
     }
-    expect(status).toBe(3);
+    return status;
+  };
+  cmdTest("GetLibraryStatuses", async () => {
+    expect(await resistorLibraryStatus()).toBe(3);
     return "Resistor_SMD loaded";
   });
   cmdTest("GetLibraryItems", async () => {
@@ -1650,9 +1685,63 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     });
     expect(r.code).toBe(1);
   });
-  // Upstream defines these library-table protos but serves no handler for them yet
+  // KiCad's own library table commands (LibraryTableEntry); the *TableRow commands below are the fork's
+  const confEntry = () => ({
+    nickname: "conf_entry",
+    uri: "${KIPRJMOD}/conf_entry.pretty",
+    type: CommonLibraryType.LT_FOOTPRINT,
+    scope: CommonLibraryTableScope.LTS_PROJECT,
+  });
+  const confEntryRow = async () => {
+    const r = await cmd.getLibraryTable(c(), { type: CommonLibraryType.LT_FOOTPRINT, scope: CommonLibraryTableScope.LTS_PROJECT });
+    return r.rows.find((row) => row.nickname === "conf_entry");
+  };
+  cmdTest("AddLibraryTableEntry", async () => {
+    const req = { entry: confEntry(), scope: CommonLibraryTableScope.LTS_PROJECT };
+    expect((await cmd.addLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect((await cmd.addLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_ALREADY_EXISTS);
+    return "row added; a second add answers LCS_ALREADY_EXISTS";
+  });
+  cmdTest("GetLibraryTable", async () => {
+    const row = await confEntryRow();
+    expect(row?.uri).toBe("${KIPRJMOD}/conf_entry.pretty");
+    const expanded = await cmd.getLibraryTable(c(), {
+      type: CommonLibraryType.LT_FOOTPRINT,
+      scope: CommonLibraryTableScope.LTS_PROJECT,
+      substituted: true,
+    });
+    expect(expanded.rows.find((x) => x.nickname === "conf_entry")?.uri).toBe(join(tmp.dir, "conf_entry.pretty"));
+    return `${expanded.rows.length} project footprint rows; URIs raw or substituted`;
+  });
+  cmdTest("CreateLibrary", async () => {
+    const req = { type: CommonLibraryType.LT_FOOTPRINT, scope: CommonLibraryTableScope.LTS_PROJECT, nickname: "conf_entry" };
+    expect(existsSync(join(tmp.dir, "conf_entry.pretty"))).toBe(false);
+    expect((await cmd.createLibrary(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect(existsSync(join(tmp.dir, "conf_entry.pretty"))).toBe(true);
+    const unknown = await cmd.createLibrary(c(), { ...req, nickname: "no_such_row" });
+    expect(unknown.code).toBe(LibraryCommandStatus_Code.LCS_NOT_FOUND);
+    return "files created for the existing row; no row answers LCS_NOT_FOUND";
+  });
+  cmdTest("UpdateLibraryTableEntry", async () => {
+    const r = await cmd.updateLibraryTableEntry(c(), {
+      entry: { ...confEntry(), description: "updated by the API" },
+      scope: CommonLibraryTableScope.LTS_PROJECT,
+    });
+    expect(r.code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect((await confEntryRow())?.description).toBe("updated by the API");
+  });
+  cmdTest("DeleteLibraryTableEntry", async () => {
+    const req = { type: CommonLibraryType.LT_FOOTPRINT, scope: CommonLibraryTableScope.LTS_PROJECT, nickname: "conf_entry" };
+    expect((await cmd.deleteLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
+    expect(await confEntryRow()).toBeUndefined();
+    expect((await cmd.deleteLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_NOT_FOUND);
+    // Changing a table unloads its libraries; Place*FromLibrary only finds an entry once they are loaded again
+    await cmd.loadAllLibraries(c(), { type: [CommonLibraryType.LT_FOOTPRINT] });
+    expect(await resistorLibraryStatus()).toBe(3);
+    return "row removed; removing it twice answers LCS_NOT_FOUND; the table's libraries have to be loaded again";
+  });
+  // Upstream defines this proto but serves no handler for it yet
   for (const [name, send] of [
-    ["GetLibraryTable", () => cmd.getLibraryTable(c(), { type: CommonLibraryType.LT_FOOTPRINT })],
     ["SearchLibraries", () => cmd.searchLibraries(c(), { type: CommonLibraryType.LT_FOOTPRINT, query: "0603" })],
   ] as const) {
     cmdTest(name, async () => {
@@ -1664,6 +1753,31 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
       record(name, "skip", "unregistered: no handler upstream yet (AS_UNHANDLED)");
     });
   }
+  cmdTest("CheckItemCollisions", async () => {
+    const fp = (await board.getFootprints())[0]!;
+    const layers = [BoardLayer.BL_F_Cu];
+    const track = (at: { x: number; y: number }) => {
+      const t = new Track();
+      t.start = at;
+      t.end = { x: at.x + mm(0.1), y: at.y };
+      t.width = mm(0.2);
+      t.layerId = BoardLayer.BL_F_Cu;
+      return t;
+    };
+    // One track over a pad of an existing footprint, one far off the board
+    const pad = fp.pads[0]!;
+    const r = await cmd.checkItemCollisions(c(), {
+      board: board.specifier,
+      queries: [track(pad.position), track({ x: mm(-900), y: mm(-900) })].map((t) => ({
+        item: { source: { case: "proposed" as const, value: t.toAny() } },
+        layers,
+      })),
+    });
+    expect(r.results.length).toBe(2);
+    expect(r.results[0]!.collisions.length).toBeGreaterThan(0);
+    expect(r.results[1]!.collisions).toEqual([]);
+    return `a track over ${fp.reference} pad ${pad.number} hits ${r.results[0]!.collisions.length} item(s); off the board none`;
+  });
   cmdTest("PlaceFootprintFromLibrary", async () => {
     const r = await cmd.placeFootprintFromLibrary(c(), {
       header: board.header(),
@@ -1716,7 +1830,7 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect(KiCadApiError.is(missing, ApiStatusCode.AS_BAD_REQUEST)).toBe(true);
     return `Resistor_SMD:R_0603_1608Metric -> LibFootprint (${lf.padCount} pads, ${lf.items.length} items); Device:${symName} -> LibSymbol (${ls.pins.length} pins, ${ls.unitCount} unit(s)); missing entry AS_BAD_REQUEST`;
   });
-  cmdTest("CreateLibrary", async () => {
+  cmdTest("CreateLibraryInTable", async () => {
     const fpRow = await k().libraries.footprints.createLibrary({ nickname: "conf_fp", scope: "project", description: "conformance" });
     expect(fpRow.nickname).toBe("conf_fp");
     expect(fpRow.scope).toBe(2);
@@ -2343,26 +2457,66 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     await sch.annotate({ scope: "all", resetExisting: true, sortOrder: "x", numbering: "incremental" });
     return `already annotated -> 0 of ${noop.symbolCount}; reset_existing renumbered ${full.annotatedCount} ("${full.messages[0]}"); ANM_SHEET_NUMBER_X100 gave [${sheetRefs.slice(0, 4).join(", ")}]; ANS_SHEET on the root touched ${oneSheet.symbolCount} symbol(s)`;
   });
+  async function annotationProject(name: string) {
+    const s = await scratchServer();
+    const dir = join(scratchDir, name);
+    await mkdir(dir, { recursive: true });
+    await cp(KITCHEN_SINK_SCH, join(dir, `${name}.kicad_sch`));
+    for (const f of await readdir(dirname(KITCHEN_SINK_SCH))) {
+      if (f.startsWith("erc_test_dynamic_power_symbol_subsheet")) await cp(join(dirname(KITCHEN_SINK_SCH), f), join(dir, f));
+    }
+    await writeFile(
+      join(dir, "fp-lib-table"),
+      `(fp_lib_table\n  (version 7)\n  (lib (name "Resistor_SMD") (type "KiCad") (uri "${QA_RESISTOR_LIB}") (options "") (descr "QA resistors"))\n)\n`,
+    );
+    const proj = await s.kicad.newProject(dir, { skipStubDocuments: true });
+    const schematic = await s.kicad.openSchematic(join(dir, `${name}.kicad_sch`));
+    const brd = await proj.newBoard();
+    expect(await brd.getFootprints()).toEqual([]);
+
+    return { client: s.kicad.client, schematic, brd };
+  }
+
+  extraTest("bidirectional annotation previews and applies changes to the paired documents", async () => {
+    const { client, schematic, brd } = await annotationProject("annotation");
+    await schematic.annotate({ scope: "all", resetExisting: true });
+    const refs = [...new Set((await schematic.fieldsTable()).map((r) => r.reference).filter(Boolean))];
+    await schematic.assignFootprints(Object.fromEntries(refs.map((r) => [r, "Resistor_SMD:R_0603_1608Metric"])));
+    const documents = { board: brd.specifier, schematic: schematic.specifier };
+    const forward = (dryRun: boolean) =>
+      cmd.updateBoardFromSchematic(client, {
+        ...documents,
+        settings: { dryRun, matchMode: AnnotationMatchMode.AMM_UUID, updateFields: true },
+      });
+    const preview = await forward(true);
+    expect(preview.newFootprintCount).toBe(refs.length);
+    expect(await brd.getFootprints()).toEqual([]);
+    expect((await forward(false)).errorCount).toBe(0);
+    const fps = await brd.getFootprints();
+    expect(new Set(fps.map((fp) => fp.reference))).toEqual(new Set(refs));
+    const fp = fps[0]!;
+    const readValue = async () => (await schematic.fieldsTable()).find((r) => r.reference === fp.reference)!.fields["Value"];
+    const original = await readValue();
+    fp.value = "from-board";
+    await brd.commit("change footprint value", (tx) => tx.update([fp]));
+    const back = (dryRun: boolean) =>
+      cmd.updateSchematicFromBoard(client, {
+        ...documents,
+        settings: { dryRun, updateValues: true },
+      });
+    expect((await back(true)).changeCount).toBeGreaterThan(0);
+    expect(await readValue()).toBe(original);
+    expect((await back(false)).errorCount).toBe(0);
+    expect(await readValue()).toBe("from-board");
+    expect((await back(true)).changeCount).toBe(0);
+  });
+
   cmdTest(
     "SyncSchematicToBoard",
     async () => {
       // "Update PCB from Schematic" needs a board and a schematic open in the same instance; run
       // it on the scratch server, in a project made of the kitchen-sink schematic plus a fresh board.
-      const s = await scratchServer();
-      const dir = join(scratchDir, "sync");
-      await mkdir(dir, { recursive: true });
-      await cp(KITCHEN_SINK_SCH, join(dir, "sync.kicad_sch"));
-      for (const f of await readdir(dirname(KITCHEN_SINK_SCH))) {
-        if (f.startsWith("erc_test_dynamic_power_symbol_subsheet")) await cp(join(dirname(KITCHEN_SINK_SCH), f), join(dir, f));
-      }
-      await writeFile(
-        join(dir, "fp-lib-table"),
-        `(fp_lib_table\n  (version 7)\n  (lib (name "Resistor_SMD") (type "KiCad") (uri "${QA_RESISTOR_LIB}") (options "") (descr "QA resistors"))\n)\n`,
-      );
-      const proj = await s.kicad.newProject(dir, { skipStubDocuments: true });
-      const schematic = await s.kicad.openSchematic(join(dir, "sync.kicad_sch"));
-      const brd = await proj.newBoard();
-      expect(await brd.getFootprints()).toEqual([]);
+      const { schematic, brd } = await annotationProject("sync");
 
       // an unannotated schematic is refused, exactly as the dialog is
       await schematic.clearAnnotation("all");

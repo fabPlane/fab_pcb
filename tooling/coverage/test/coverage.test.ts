@@ -75,7 +75,7 @@ describe.skipIf(!haveKicad)("coverage against the pinned KiCad checkout (git HEA
         .filter((c) => c.headless === "unregistered")
         .map((c) => c.command)
         .sort(),
-    ).toEqual(["GetLibraryTable", "SearchLibraries"]);
+    ).toEqual(["SearchLibraries"]);
     expect(
       r.commands
         .filter((c) => c.headless === "gui-only")

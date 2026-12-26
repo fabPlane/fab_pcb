@@ -24,13 +24,15 @@ import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2"
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Any, AnyJson } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_any } from "@bufbuild/protobuf/wkt";
+import type { ApiCapability, ApiCapabilityJson } from "./capabilities_pb.js";
+import { file_common_capabilities } from "./capabilities_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file common/envelope.proto.
  */
 export const file_common_envelope: GenFile = /*@__PURE__*/
-  fileDesc("ChVjb21tb24vZW52ZWxvcGUucHJvdG8SDGtpYXBpLmNvbW1vbiI8ChBBcGlSZXF1ZXN0SGVhZGVyEhMKC2tpY2FkX3Rva2VuGAEgASgJEhMKC2NsaWVudF9uYW1lGAIgASgJImMKCkFwaVJlcXVlc3QSLgoGaGVhZGVyGAEgASgLMh4ua2lhcGkuY29tbW9uLkFwaVJlcXVlc3RIZWFkZXISJQoHbWVzc2FnZRgCIAEoCzIULmdvb2dsZS5wcm90b2J1Zi5BbnkiKAoRQXBpUmVzcG9uc2VIZWFkZXISEwoLa2ljYWRfdG9rZW4YASABKAkilgEKC0FwaVJlc3BvbnNlEi8KBmhlYWRlchgBIAEoCzIfLmtpYXBpLmNvbW1vbi5BcGlSZXNwb25zZUhlYWRlchIvCgZzdGF0dXMYAiABKAsyHy5raWFwaS5jb21tb24uQXBpUmVzcG9uc2VTdGF0dXMSJQoHbWVzc2FnZRgDIAEoCzIULmdvb2dsZS5wcm90b2J1Zi5BbnkiVwoRQXBpUmVzcG9uc2VTdGF0dXMSKwoGc3RhdHVzGAEgASgOMhsua2lhcGkuY29tbW9uLkFwaVN0YXR1c0NvZGUSFQoNZXJyb3JfbWVzc2FnZRgCIAEoCSrDAQoNQXBpU3RhdHVzQ29kZRIOCgpBU19VTktOT1dOEAASCQoFQVNfT0sQARIOCgpBU19USU1FT1VUEAISEgoOQVNfQkFEX1JFUVVFU1QQAxIQCgxBU19OT1RfUkVBRFkQBBIQCgxBU19VTkhBTkRMRUQQBRIVChFBU19UT0tFTl9NSVNNQVRDSBAGEgsKB0FTX0JVU1kQBxIUChBBU19VTklNUExFTUVOVEVEEAgSFQoRQVNfSU5URVJOQUxfRVJST1IQCWIGcHJvdG8z", [file_google_protobuf_any]);
+  fileDesc("ChVjb21tb24vZW52ZWxvcGUucHJvdG8SDGtpYXBpLmNvbW1vbiKDAQoQQXBpUmVxdWVzdEhlYWRlchITCgtraWNhZF90b2tlbhgBIAEoCRITCgtjbGllbnRfbmFtZRgCIAEoCRJFChNjbGllbnRfY2FwYWJpbGl0aWVzGAMgAygOMigua2lhcGkuY29tbW9uLmNhcGFiaWxpdGllcy5BcGlDYXBhYmlsaXR5ImMKCkFwaVJlcXVlc3QSLgoGaGVhZGVyGAEgASgLMh4ua2lhcGkuY29tbW9uLkFwaVJlcXVlc3RIZWFkZXISJQoHbWVzc2FnZRgCIAEoCzIULmdvb2dsZS5wcm90b2J1Zi5BbnkibwoRQXBpUmVzcG9uc2VIZWFkZXISEwoLa2ljYWRfdG9rZW4YASABKAkSRQoTYWN0aXZlX2NhcGFiaWxpdGllcxgCIAMoDjIoLmtpYXBpLmNvbW1vbi5jYXBhYmlsaXRpZXMuQXBpQ2FwYWJpbGl0eSKWAQoLQXBpUmVzcG9uc2USLwoGaGVhZGVyGAEgASgLMh8ua2lhcGkuY29tbW9uLkFwaVJlc3BvbnNlSGVhZGVyEi8KBnN0YXR1cxgCIAEoCzIfLmtpYXBpLmNvbW1vbi5BcGlSZXNwb25zZVN0YXR1cxIlCgdtZXNzYWdlGAMgASgLMhQuZ29vZ2xlLnByb3RvYnVmLkFueSJXChFBcGlSZXNwb25zZVN0YXR1cxIrCgZzdGF0dXMYASABKA4yGy5raWFwaS5jb21tb24uQXBpU3RhdHVzQ29kZRIVCg1lcnJvcl9tZXNzYWdlGAIgASgJKsMBCg1BcGlTdGF0dXNDb2RlEg4KCkFTX1VOS05PV04QABIJCgVBU19PSxABEg4KCkFTX1RJTUVPVVQQAhISCg5BU19CQURfUkVRVUVTVBADEhAKDEFTX05PVF9SRUFEWRAEEhAKDEFTX1VOSEFORExFRBAFEhUKEUFTX1RPS0VOX01JU01BVENIEAYSCwoHQVNfQlVTWRAHEhQKEEFTX1VOSU1QTEVNRU5URUQQCBIVChFBU19JTlRFUk5BTF9FUlJPUhAJYgZwcm90bzM", [file_google_protobuf_any, file_common_capabilities]);
 
 /**
  *
@@ -58,6 +60,15 @@ export type ApiRequestHeader = Message<"kiapi.common.ApiRequestHeader"> & {
    * @generated from field: string client_name = 2;
    */
   clientName: string;
+
+  /**
+   * Capabilities understood by the client.  KiCad will make use of any capabilities that it
+   * recognizes (and note them in ApiResponseHeader).  Unrecognized values are ignored.
+   * Since: 11.0
+   *
+   * @generated from field: repeated kiapi.common.capabilities.ApiCapability client_capabilities = 3;
+   */
+  clientCapabilities: ApiCapability[];
 };
 
 /**
@@ -86,6 +97,15 @@ export type ApiRequestHeaderJson = {
    * @generated from field: string client_name = 2;
    */
   clientName?: string;
+
+  /**
+   * Capabilities understood by the client.  KiCad will make use of any capabilities that it
+   * recognizes (and note them in ApiResponseHeader).  Unrecognized values are ignored.
+   * Since: 11.0
+   *
+   * @generated from field: repeated kiapi.common.capabilities.ApiCapability client_capabilities = 3;
+   */
+  clientCapabilities?: ApiCapabilityJson[];
 };
 
 /**
@@ -151,6 +171,15 @@ export type ApiResponseHeader = Message<"kiapi.common.ApiResponseHeader"> & {
    * @generated from field: string kicad_token = 1;
    */
   kicadToken: string;
+
+  /**
+   * Capabilities that were active for this exchange.  This will be any capabilities from
+   * ApiRequestHeader.client_capabilities that this KiCad version understands.
+   * Since: 11.0
+   *
+   * @generated from field: repeated kiapi.common.capabilities.ApiCapability active_capabilities = 2;
+   */
+  activeCapabilities: ApiCapability[];
 };
 
 /**
@@ -166,6 +195,15 @@ export type ApiResponseHeaderJson = {
    * @generated from field: string kicad_token = 1;
    */
   kicadToken?: string;
+
+  /**
+   * Capabilities that were active for this exchange.  This will be any capabilities from
+   * ApiRequestHeader.client_capabilities that this KiCad version understands.
+   * Since: 11.0
+   *
+   * @generated from field: repeated kiapi.common.capabilities.ApiCapability active_capabilities = 2;
+   */
+  activeCapabilities?: ApiCapabilityJson[];
 };
 
 /**
