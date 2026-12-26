@@ -1,11 +1,12 @@
-# Temporary: checks that the merged KiCad (fabPlane/kicad#27) builds on the shared Mac mini,
-# because GitHub has no free macos-15 runner. Lives only on this branch; never merge it.
-name: KiCad Mac build check
+# Builds the macos-arm64 kicad-cli for one fabPlane/kicad commit on the shared Mac mini and
+# puts it on a prerelease, for the macos_arm64_archive input of the fork's nightly workflow
+# (GitHub has no free macos-15 runner). Temporary: lives only on this branch, never merge it.
+name: KiCad Mac build
 on:
   push:
     branches: [claude/kicad-mac-check]
 permissions:
-  contents: read
+  contents: write
 env:
   KICAD_COMMIT_TO_CHECK: 4acbb97e6fbd2a6872710cbf17ad9bd222c518f2
   NIGHTLY_TOOLS: ${{ github.workspace }}/tools/nightly
@@ -39,3 +40,18 @@ jobs:
           path: out/*
           if-no-files-found: error
           retention-days: 7
+      - name: Publish for the nightly workflow
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: kicad-macos-arm64-
+        run: |
+          set -euo pipefail
+          tag="$TAG${KICAD_COMMIT_TO_CHECK:0:10}"
+          file="$(ls out/*.tar.gz)"
+          sum="$(shasum -a 256 "$file" | cut -d' ' -f1)"
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY/releases"
+          auth=(-H "Authorization: Bearer $GH_TOKEN" -H "X-GitHub-Api-Version: 2022-11-28")
+          id="$(curl -fsSL "${auth[@]}" -X POST "$api" -d "{\"tag_name\":\"$tag\",\"target_commitish\":\"$GITHUB_SHA\",\"name\":\"$tag\",\"prerelease\":true,\"body\":\"macos-arm64 kicad-cli for fabPlane/kicad@$KICAD_COMMIT_TO_CHECK. Input for the KiCad nightly, not for direct use. SHA-256: $sum\"}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')"
+          curl -fsSL "${auth[@]}" -H "Content-Type: application/gzip" --data-binary "@$file" \
+            "https://uploads.github.com/repos/$GITHUB_REPOSITORY/releases/$id/assets?name=$(basename "$file")" >/dev/null
+          echo "$tag $sum" >> "$GITHUB_STEP_SUMMARY"
