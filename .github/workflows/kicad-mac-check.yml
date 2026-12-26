@@ -1,0 +1,41 @@
+# Temporary: checks that the merged KiCad (fabPlane/kicad#27) builds on the shared Mac mini,
+# because GitHub has no free macos-15 runner. Lives only on this branch; never merge it.
+name: KiCad Mac build check
+on:
+  push:
+    branches: [claude/kicad-mac-check]
+permissions:
+  contents: read
+env:
+  KICAD_COMMIT_TO_CHECK: 4acbb97e6fbd2a6872710cbf17ad9bd222c518f2
+  NIGHTLY_TOOLS: ${{ github.workspace }}/tools/nightly
+  KICAD_SRC: ${{ github.workspace }}
+  BUILD_DIR: ${{ github.workspace }}/build/nightly
+  CCACHE_DIR: ${{ github.workspace }}/.ccache
+jobs:
+  build:
+    name: build (macos-arm64)
+    runs-on: [self-hosted, macOS, ARM64, mac-mini]
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: fabPlane/kicad
+          ref: ${{ env.KICAD_COMMIT_TO_CHECK }}
+          fetch-depth: 0
+          filter: tree:0
+          fetch-tags: true
+      - name: Install build dependencies
+        run: bash "$NIGHTLY_TOOLS/macos/install-deps.sh"
+      - name: Build
+        run: bash "$NIGHTLY_TOOLS/macos/build.sh"
+      - name: Bundle
+        run: bash "$NIGHTLY_TOOLS/macos/bundle.sh" "$BUILD_DIR" dist/kicad-cli
+      - name: Archive
+        run: bash "$NIGHTLY_TOOLS/archive.sh" dist/kicad-cli macos-arm64 "nightly-check-${KICAD_COMMIT_TO_CHECK:0:10}" out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kicad-cli-macos-arm64
+          path: out/*
+          if-no-files-found: error
+          retention-days: 7
