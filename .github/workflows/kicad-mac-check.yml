@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 env:
-  KICAD_COMMIT_TO_CHECK: 4acbb97e6fbd2a6872710cbf17ad9bd222c518f2
+  KICAD_COMMIT_TO_CHECK: 4db5fe78cc92cb0684e8a3b70b5c00f4c24f708a
   NIGHTLY_TOOLS: ${{ github.workspace }}/tools/nightly
   KICAD_SRC: ${{ github.workspace }}
   BUILD_DIR: ${{ github.workspace }}/build/nightly
