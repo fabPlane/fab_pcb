@@ -1649,15 +1649,18 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect(r.code).toBe(1); // LCS_OK: the load runs in the background
     return "background load started";
   });
-  cmdTest("GetLibraryStatuses", async () => {
-    // Poll until the project's footprint library has loaded (LLS_LOADED = 3)
+  /** Polls until the project's footprint library has loaded (LLS_LOADED = 3). */
+  const resistorLibraryStatus = async () => {
     let status = 0;
     for (let i = 0; i < 100 && status !== 3; i++) {
       const r = await cmd.getLibraryStatuses(c(), { types: [CommonLibraryType.LT_FOOTPRINT], scope: CommonLibraryTableScope.LTS_PROJECT });
       status = r.libraries.find((l) => l.entry?.nickname === "Resistor_SMD")?.status ?? 0;
       if (status !== 3) await Bun.sleep(100);
     }
-    expect(status).toBe(3);
+    return status;
+  };
+  cmdTest("GetLibraryStatuses", async () => {
+    expect(await resistorLibraryStatus()).toBe(3);
     return "Resistor_SMD loaded";
   });
   cmdTest("GetLibraryItems", async () => {
@@ -1732,7 +1735,10 @@ describe.skipIf(!haveKicad())("conformance: every IPC command against kicad-cli 
     expect((await cmd.deleteLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_OK);
     expect(await confEntryRow()).toBeUndefined();
     expect((await cmd.deleteLibraryTableEntry(c(), req)).code).toBe(LibraryCommandStatus_Code.LCS_NOT_FOUND);
-    return "row removed; removing it twice answers LCS_NOT_FOUND";
+    // Changing a table unloads its libraries; Place*FromLibrary only finds an entry once they are loaded again
+    await cmd.loadAllLibraries(c(), { type: [CommonLibraryType.LT_FOOTPRINT] });
+    expect(await resistorLibraryStatus()).toBe(3);
+    return "row removed; removing it twice answers LCS_NOT_FOUND; the table's libraries have to be loaded again";
   });
   // Upstream defines this proto but serves no handler for it yet
   for (const [name, send] of [
