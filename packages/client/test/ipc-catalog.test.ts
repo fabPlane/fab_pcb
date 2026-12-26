@@ -16,9 +16,17 @@ import { FakeTransport, fail, reply } from "./fake-transport";
 
 describe("versioned searchable IPC catalog", () => {
   test("covers every supported command and searches independent facets", () => {
-    expect(IPC_CATALOG).toHaveLength(193);
-    expect(IPC_CATALOG.filter((entry) => entry.headless === "ok")).toHaveLength(175);
-    for (const operation of ["GetTaskStatus", "StartDrcTask", "GetDrcTaskResult", "StartErcTask", "GetErcTaskResult"]) {
+    expect(IPC_CATALOG).toHaveLength(200);
+    expect(IPC_CATALOG.filter((entry) => entry.headless === "ok")).toHaveLength(183);
+    for (const operation of [
+      "UpdateBoardFromSchematic",
+      "UpdateSchematicFromBoard",
+      "GetTaskStatus",
+      "StartDrcTask",
+      "GetDrcTaskResult",
+      "StartErcTask",
+      "GetErcTaskResult",
+    ]) {
       expect(describeIpcOperation(operation)).toBeDefined();
     }
     expect(IPC_CATALOG_VERSION).toBe("direct-kicad-ipc/1.0.0");

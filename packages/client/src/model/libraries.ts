@@ -211,11 +211,12 @@ export class Libraries {
   }
 
   /**
-   * `CreateLibrary`: creates an empty library on disk and adds a row for it to the table.
+   * `CreateLibraryInTable`: creates an empty library on disk and adds a row for it to the table.
+   * (KiCad's own `CreateLibrary` only creates the files of a row that already exists.)
    * Publishes `ProjectChanged{PCK_LIBRARY_TABLES}`.
    */
   async createLibrary(opts: CreateLibraryOptions): Promise<LibraryTableRow> {
-    return cmd.createLibrary(this.client, {
+    return cmd.createLibraryInTable(this.client, {
       type: libraryType(opts.type),
       nickname: opts.nickname,
       uri: opts.uri ?? "",

@@ -1,14 +1,14 @@
-# IPC API coverage matrix (KiCad 10.99, commit 80b603ec07)
+# IPC API coverage matrix (KiCad 11.0, commit 4acbb97e6f)
 
 Generated from `api/proto/**/*.proto` versus `registerHandler<...>` calls in the KiCad sources. "Handlers" names the C++ handler class that serves the command: server = API_HANDLER_SERVER (inside the API server, always loaded), common = API_HANDLER_COMMON (always loaded), editor = API_HANDLER_EDITOR, library = API_HANDLER_LIBRARY (base of the footprint and symbol library handlers), libraries = API_HANDLER_LIBRARIES (upstream library status and query commands), board = API_HANDLER_BOARD, pcb = API_HANDLER_PCB, footprint = API_HANDLER_FOOTPRINT, fplib = API_HANDLER_FOOTPRINT_LIBRARY, symlib = API_HANDLER_SYMBOL_LIBRARY, sch = API_HANDLER_SCH.
 
 | Status | Count | Meaning |
 |---|---:|---|
-| OK | 175 | works in `kicad-cli api-server` |
+| OK | 183 | works in `kicad-cli api-server` |
 | GUI-ONLY | 15 | handler returns "not available in headless mode" |
 | PARTIAL | 1 | headless in some handlers only |
-| UNREGISTERED | 2 | defined in .proto, no handler anywhere |
-| **Total** | **193** | request messages defined in the command protos |
+| UNREGISTERED | 1 | defined in .proto, no handler anywhere |
+| **Total** | **200** | request messages defined in the command protos |
 
 
 ## common/base
@@ -91,14 +91,17 @@ Generated from `api/proto/**/*.proto` versus `registerHandler<...>` calls in the
 
 | Command | Handlers | Headless | Notes |
 |---|---|---|---|
+| `AddLibraryTableEntry` | libraries | yes |  |
 | `AddLibraryTableRow` | library | yes |  |
-| `CreateLibrary` | library | yes |  |
+| `CreateLibrary` | libraries | yes |  |
+| `CreateLibraryInTable` | library | yes |  |
 | `DeleteLibraryItem` | library | yes |  |
+| `DeleteLibraryTableEntry` | libraries | yes |  |
 | `GetItemsFromLibrary` | libraries | yes |  |
 | `GetLibraryItem` | library | yes |  |
 | `GetLibraryItems` | libraries | yes |  |
 | `GetLibraryStatuses` | libraries | yes |  |
-| `GetLibraryTable` | - | n/a | no registerHandler call in any handler |
+| `GetLibraryTable` | libraries | yes |  |
 | `GetLibraryTables` | library | yes |  |
 | `ListLibraryEntries` | library | yes |  |
 | `ListWizards` | fplib | yes |  |
@@ -108,6 +111,7 @@ Generated from `api/proto/**/*.proto` versus `registerHandler<...>` calls in the
 | `RunWizard` | fplib | yes |  |
 | `SaveLibraryItem` | library | yes |  |
 | `SearchLibraries` | - | n/a | no registerHandler call in any handler |
+| `UpdateLibraryTableEntry` | libraries | yes |  |
 
 ## common/settings
 
@@ -129,6 +133,13 @@ Generated from `api/proto/**/*.proto` versus `registerHandler<...>` calls in the
 | `RenameVariant` | pcb, sch | yes |  |
 | `SetCurrentVariant` | pcb, sch | yes |  |
 | `SetVariantDescription` | pcb, sch | yes |  |
+
+## common/annotation
+
+| Command | Handlers | Headless | Notes |
+|---|---|---|---|
+| `UpdateBoardFromSchematic` | pcb | yes |  |
+| `UpdateSchematicFromBoard` | sch | yes |  |
 
 ## common/crossprobe
 
@@ -166,6 +177,7 @@ Generated from `api/proto/**/*.proto` versus `registerHandler<...>` calls in the
 |---|---|---|---|
 | `AddEmbeddedFiles` | pcb | yes |  |
 | `AutoplaceFootprints` | pcb | yes |  |
+| `CheckItemCollisions` | board | yes |  |
 | `CheckPadstackPresenceOnLayers` | board | yes |  |
 | `FlipItems` | board | yes |  |
 | `GetActiveLayer` | board | no | gated by checkForHeadless in board |
