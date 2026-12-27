@@ -6,12 +6,14 @@
  */
 import { describe, expect, test } from 'bun:test';
 import type { ItemStore, StoreDiff, StoredItem } from '@/contracts';
-import { PadPolygonCache, TextShapeCache, boardCachesFor } from '@/services/kicad/KicadCanvas';
+import { PadPolygonCache, TextShapeCache, boardCachesFor, BoardShapeOwners } from '@/services/kicad/KicadCanvas';
 import type { KicadDocumentService } from '@/services/kicad/KicadDocumentService';
 
 /** Just what the caches read (`all()`); passed as an ItemStore where the factory wants one. */
 class FakeStore {
   readonly kind = 'board' as const;
+  revision = 0;
+  replace(items: StoredItem[]): void { this.items = new Map(items.map((it) => [it.id, it])); this.revision++; }
   private items = new Map<string, StoredItem>();
   constructor(items: StoredItem[]) {
     for (const it of items) this.items.set(it.id, it);
@@ -125,4 +127,34 @@ describe('KicadCanvas shape caches', () => {
     expect(await pads.request(store.all(), ['BL_F_Cu'])).toBe(1);
     expect(calls).toEqual([['p1'], ['p1']]);
   });
+});
+
+test('pad arrivals report exact distinct changed pad ids, not missing polygons', async () => {
+  const docs = { boardDoc: { async padShapesAsPolygons(ids: string[]) {
+    return new Map(ids.filter(id => id !== 'missing').map(id => [id, { outline: { nodes: [] }, holes: [] }]));
+  } } } as unknown as KicadDocumentService;
+  const pads = new PadPolygonCache(docs, () => {});
+  const updates: Array<[number, string[]]> = [];
+  pads.onReady = (count, ids) => updates.push([count, ids]);
+  expect(await pads.request([pad('p1'), pad('p2'), pad('missing')], ['BL_F_Cu', 'BL_B_Cu'])).toBe(4);
+  expect(updates).toEqual([[4, ['p1', 'p2']]]);
+});
+
+test('reverse shape owner lookup covers direct pads, nested footprint fields/text/pads and table cells; revision changes remove stale owners', () => {
+  const footprint = (id: string, child: string): StoredItem => ({
+    id, type: 'KOT_PCB_FOOTPRINT', proto: {
+      referenceField: { text: { id: { value: 'ref' }, text: { text: 'R1' } } },
+      definition: { items: [
+        { $typeName: 'kiapi.board.types.Pad', id: { value: child } },
+        { $typeName: 'kiapi.board.types.BoardText', id: { value: 'nested-text' }, text: { text: 'abc' } },
+      ] }
+    }
+  });
+  const table = { id: 'table', type: 'KOT_PCB_TABLE', proto: { cells: [{ textBox: { id: { value: 'cell' }, textbox: { text: 'x' } } }] } };
+  const field = { id: 'field', type: 'KOT_PCB_FIELD', proto: { text: { id: { value: 'field-text' }, text: { text: 'x' } } } };
+  const store = new FakeStore([pad('direct'), footprint('fp', 'nested-pad'), table, field]);
+  const owners = new BoardShapeOwners(store.asStore());
+  expect(owners.resolve(['nested-pad', 'ref', 'nested-text', 'direct', 'cell', 'field-text', 'missing', 'nested-pad']).sort()).toEqual(['direct','field','fp','table']);
+  store.replace([footprint('newfp', 'new-pad')]);
+  expect(owners.resolve(['nested-pad', 'new-pad', 'cell', 'ref']).sort()).toEqual(['newfp']);
 });

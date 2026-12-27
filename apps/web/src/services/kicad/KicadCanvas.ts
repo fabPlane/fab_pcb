@@ -211,7 +211,7 @@ export class PadPolygonCache {
   /** (pad, layer) keys fetched or in flight — a second host mounting the same store asks for nothing */
   private known = new Set<string>();
   /** Called after each batch that brought polygons; re-targeted to the host currently showing the store. */
-  onReady: (fetched: number) => void = () => {};
+  onReady: (fetched: number, ids: string[]) => void = () => {};
 
   constructor(
     private readonly docs: KicadDocumentService,
@@ -240,6 +240,7 @@ export class PadPolygonCache {
     }
     const list = [...ids];
     let fetched = 0;
+    const changedIds = new Set<string>();
     for (const layer of layers) {
       const enumValue = BoardLayer[layer as keyof typeof BoardLayer];
       if (typeof enumValue !== 'number') continue;
@@ -253,6 +254,7 @@ export class PadPolygonCache {
           if (poly) {
             this.polys.set(`${id}/${layer}`, [poly]);
             fetched++;
+            changedIds.add(id);
           }
         }
       } catch (e) {
@@ -260,7 +262,7 @@ export class PadPolygonCache {
         this.log(`GetPadShapeAsPolygon(${layer}) failed: ${e instanceof Error ? e.message : String(e)}`, 'warn');
       }
     }
-    if (fetched) this.onReady(fetched);
+    if (fetched) this.onReady(fetched, [...changedIds]);
     return fetched;
   }
 
@@ -299,6 +301,44 @@ export function boardCachesFor(store: ItemStore, docs: KicadDocumentService, log
   return c;
 }
 
+/** Reverse map of shape keys to store owners, rebuilt at most once per store revision.
+ * Separate store instances cannot share result ownership, even if KIID values match.
+ */
+export class BoardShapeOwners {
+  private revision = -1;
+  private nested = new Map<string, Set<string>>();
+  constructor(private readonly store: ItemStore) {}
+  resolve(keys: readonly string[]): string[] {
+    if (this.revision !== this.store.revision || this.revision === -1) {
+      this.nested.clear();
+      const add = (key: string | undefined, owner: string) => {
+        if (!key || key === owner) return;
+        let owners = this.nested.get(key);
+        if (!owners) this.nested.set(key, (owners = new Set()));
+        owners.add(owner);
+      };
+      for (const type of ['KOT_PCB_FOOTPRINT', 'KOT_PCB_TABLE', 'KOT_PCB_FIELD']) {
+        for (const it of this.store.byType(type)) {
+          for (const text of boardTexts(it)) add(text.key, it.id);
+          if (it.type === 'KOT_PCB_FOOTPRINT') {
+            for (const child of (it.proto as Record<string, any>).definition?.items ?? []) {
+              if (child?.$typeName === 'kiapi.board.types.Pad') add(child.id?.value, it.id);
+            }
+          }
+        }
+      }
+      this.revision = this.store.revision;
+    }
+    const ids = new Set<string>();
+    for (const key of keys) {
+      const direct = key.split(':')[0]!;
+      if (this.store.get(direct)) ids.add(direct);
+      for (const owner of this.nested.get(key) ?? []) ids.add(owner);
+    }
+    return [...ids];
+  }
+}
+
 /** Builds renderer hosts wired to the document service. Install with `setCanvasHostFactory`. */
 export function createKicadCanvasFactory({ docs, theme, log = () => {} }: KicadCanvasOptions) {
   return (kind: DocumentKind, _storeKey: string, store: ItemStore): CanvasHost => {
@@ -310,17 +350,21 @@ export function createKicadCanvasFactory({ docs, theme, log = () => {} }: KicadC
     const copperLayers = kind === 'board' ? docs.copperLayers : ['BL_F_Cu', 'BL_B_Cu'];
     const { pads, texts } = boardCachesFor(store, docs, log);
     let host!: BoardCanvasHost;
-    let upgraded = false;
-    // this host is the one showing the store now: server shapes that arrive go to it
-    texts.onReady = (keys, initial) => {
-      if (initial && !upgraded) {
-        upgraded = true;
-        host.setAdapterContext({ padPolygons: pads.get, textShapes: texts.get });
-        log(`renderer: ${keys.length} text shapes from GetTextAsShapes`);
-      } else host.rebuildItems(ownersOf(store, keys));
+    const owners = new BoardShapeOwners(store);
+    let mounted = false;
+    const rebuild = (keys: string[]) => {
+      // The cache getters are already installed at construction. Only affected owners
+      // need reconverting; a stale callback must not repaint an unmounted/different board.
+      if (!mounted || host.currentStore !== store) return;
+      const changed = owners.resolve(keys);
+      if (changed.length) host.rebuildItems(changed);
     };
-    pads.onReady = (n) => {
-      host.setAdapterContext({ padPolygons: pads.get, textShapes: texts.get });
+    texts.onReady = (keys) => {
+      rebuild(keys);
+      log(`renderer: ${keys.length} text shapes from GetTextAsShapes`);
+    };
+    pads.onReady = (n, ids) => {
+      rebuild(ids);
       log(`renderer: ${n} pad polygons from GetPadShapeAsPolygon`);
     };
     host = new BoardCanvasHost(theme(), {
@@ -348,10 +392,13 @@ export function createKicadCanvasFactory({ docs, theme, log = () => {} }: KicadC
     const origMount = host.mount.bind(host);
     host.mount = (el, s, th) => {
       origMount(el, s, th);
+      mounted = true;
       void host.ready.then(() => el.querySelector('canvas')?.setAttribute('aria-label', `${kind} canvas`));
       // Server shapes: pads per copper layer first (cheap, big visual win), then texts. Both
       // are no-ops for what an earlier mount already fetched.
-      void pads.request(store.all(), copperLayers).then(() => texts.request(store.all(), true));
+      void pads.request(store.all(), copperLayers).then(() => {
+        if (mounted && host.currentStore === store) texts.request(store.all(), true);
+      });
       refreshRatsnest();
     };
     const off = store.subscribe((diff) => {
@@ -364,6 +411,7 @@ export function createKicadCanvasFactory({ docs, theme, log = () => {} }: KicadC
     });
     const origUnmount = host.unmount.bind(host);
     host.unmount = () => {
+      mounted = false;
       off();
       if (ratsnestPending) clearTimeout(ratsnestPending);
       ratsnestPending = null;
