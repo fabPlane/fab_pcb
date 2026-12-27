@@ -8,9 +8,14 @@ on:
         type: string
         default: ""
       runner:
-        description: Linux runner selection (auto uses the NAS)
+        description: Linux runner selection (auto uses the NAS; github also moves Windows to a hosted runner)
         type: choice
         options: [auto, local, blacksmith, github]
+        default: auto
+      macos_runner:
+        description: macOS runner (auto falls back to paid Blacksmith when the Mac mini looks busy; mac-mini waits for the mini)
+        type: choice
+        options: [auto, mac-mini]
         default: auto
       publish_release:
         description: Publish the FabRouter-enabled archives as backend-<commit>
@@ -78,7 +83,7 @@ jobs:
             assets="$(printf '%s' "$releases" | jq -r --arg tag "$candidate" \
               '.[] | select(.tag_name == $tag) | .assets[].name')"
             complete=true
-            for platform_archive in linux-x86_64.tar.gz macos-arm64.tar.gz macos-x86_64.tar.gz windows-x86_64.zip; do
+            for platform_archive in linux-x86_64.tar.gz macos-arm64.tar.gz windows-x86_64.zip; do
               if ! grep -Fxq "kicad-cli-$candidate-$platform_archive" <<< "$assets"; then
                 complete=false
                 break
@@ -91,7 +96,7 @@ jobs:
           done < <(printf '%s' "$releases" | jq -r --arg suffix "-$sha10" \
             '.[] | .tag_name | select(startswith("nightly-") and endswith($suffix))')
           if [ -z "$tag" ]; then
-            echo "::error title=no complete KiCad runtime::No $KICAD_RELEASE_REPO nightly release has all four platforms for KICAD_COMMIT $commit"
+            echo "::error title=no complete KiCad runtime::No $KICAD_RELEASE_REPO nightly release has all three platforms for KICAD_COMMIT $commit"
             exit 1
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -264,18 +269,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ${{ fromJSON(needs.select-macos-runner.outputs.runner) }}
+          - os: ${{ fromJSON(inputs.macos_runner == 'mac-mini' && '["self-hosted","macOS","ARM64","mac-mini"]' || needs.select-macos-runner.outputs.runner) }}
             target: darwin-arm64
             kicad-platform: macos-arm64
-          # Build and execute the Intel JDK and bundle on a native Intel host.
-          - { os: macos-15-intel, target: darwin-x64, kicad-platform: macos-x86_64 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 360
     steps:
-      - name: Verify native Intel execution
-        if: matrix.target == 'darwin-x64'
-        shell: bash
-        run: test "$(uname -m)" = x86_64
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.select-linux-runner.outputs.source_sha }}
@@ -325,7 +324,7 @@ jobs:
         shell: bash
         env:
           FP_PCB_FAB_ROUTER_SOURCE: ${{ github.workspace }}/.release-private/fab_router
-          # Native target JDK is used for jdeps + jlink, including both macOS architectures.
+          # Native target JDK is used for jdeps + jlink.
         run: |
           set -euo pipefail
           bun packages/kicad-patches/bundle.ts "${{ matrix.target }}" \
@@ -354,7 +353,8 @@ jobs:
 
   windows-x64:
     needs: select-linux-runner
-    runs-on: [self-hosted, Windows, X64, tf-nas-ephemeral, fab-pcb, tf-nas-windows]
+    # `runner: github` moves this job off the NAS too, so a release does not wait for it.
+    runs-on: ${{ fromJSON(inputs.runner == 'github' && '"windows-2022"' || '["self-hosted","Windows","X64","tf-nas-ephemeral","fab-pcb","tf-nas-windows"]') }}
     timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
@@ -436,7 +436,7 @@ jobs:
     steps:
       - name: Install release verification tools
         run: apt-get update && apt-get install -y --no-install-recommends ca-certificates curl jq
-      - name: Verify all four backend archives
+      - name: Verify all three backend archives
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -447,7 +447,7 @@ jobs:
             -H "X-GitHub-Api-Version: 2022-11-28" \
             "https://api.github.com/repos/$GITHUB_REPOSITORY/releases?per_page=100" | \
             jq -r --arg tag "$RELEASE_TAG" '.[] | select(.tag_name == $tag) | .assets[].name')"
-          for target in linux-x64 darwin-arm64 darwin-x64 windows-x64; do
+          for target in linux-x64 darwin-arm64 windows-x64; do
             grep -Fxq "fp-pcb-backend-$target.tar.gz" <<< "$assets"
           done
       - name: Publish immutable FabRouter-enabled backend release
