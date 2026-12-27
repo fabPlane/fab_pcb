@@ -6,12 +6,15 @@
  */
 import { describe, expect, test } from 'bun:test';
 import type { ItemStore, StoreDiff, StoredItem } from '@/contracts';
-import { PadPolygonCache, TextShapeCache, boardCachesFor } from '@/services/kicad/KicadCanvas';
+import { PadPolygonCache, TextShapeCache, boardCachesFor, BoardShapeOwners, createKicadCanvasFactory } from '@/services/kicad/KicadCanvas';
+import { BoardCanvasHost, KICAD_DEFAULT_THEME } from '@fp-pcb/renderer';
 import type { KicadDocumentService } from '@/services/kicad/KicadDocumentService';
 
 /** Just what the caches read (`all()`); passed as an ItemStore where the factory wants one. */
 class FakeStore {
   readonly kind = 'board' as const;
+  revision = 0;
+  replace(items: StoredItem[]): void { this.items = new Map(items.map((it) => [it.id, it])); this.revision++; }
   private items = new Map<string, StoredItem>();
   constructor(items: StoredItem[]) {
     for (const it of items) this.items.set(it.id, it);
@@ -125,4 +128,78 @@ describe('KicadCanvas shape caches', () => {
     expect(await pads.request(store.all(), ['BL_F_Cu'])).toBe(1);
     expect(calls).toEqual([['p1'], ['p1']]);
   });
+});
+
+test('pad arrivals report exact distinct changed pad ids, not missing polygons', async () => {
+  const docs = { boardDoc: { async padShapesAsPolygons(ids: string[]) {
+    return new Map(ids.filter(id => id !== 'missing').map(id => [id, { outline: { nodes: [] }, holes: [] }]));
+  } } } as unknown as KicadDocumentService;
+  const pads = new PadPolygonCache(docs, () => {});
+  const updates: Array<[number, string[]]> = [];
+  pads.onReady = (count, ids) => updates.push([count, ids]);
+  expect(await pads.request([pad('p1'), pad('p2'), pad('missing')], ['BL_F_Cu', 'BL_B_Cu'])).toBe(4);
+  expect(updates).toEqual([[4, ['p1', 'p2']]]);
+});
+
+test('reverse shape owner lookup covers direct pads, nested footprint fields/text/pads and table cells; revision changes remove stale owners', () => {
+  const footprint = (id: string, child: string): StoredItem => ({
+    id, type: 'KOT_PCB_FOOTPRINT', proto: {
+      referenceField: { text: { id: { value: 'ref' }, text: { text: 'R1' } } },
+      definition: { items: [
+        { $typeName: 'kiapi.board.types.Pad', id: { value: child } },
+        { $typeName: 'kiapi.board.types.BoardText', id: { value: 'nested-text' }, text: { text: 'abc' } },
+      ] }
+    }
+  });
+  const table = { id: 'table', type: 'KOT_PCB_TABLE', proto: { cells: [{ textBox: { id: { value: 'cell' }, textbox: { text: 'x' } } }] } };
+  const field = { id: 'field', type: 'KOT_PCB_FIELD', proto: { text: { id: { value: 'field-text' }, text: { text: 'x' } } } };
+  const store = new FakeStore([pad('direct'), footprint('fp', 'nested-pad'), table, field]);
+  const owners = new BoardShapeOwners(store.asStore());
+  expect(owners.resolve(['nested-pad', 'ref', 'nested-text', 'direct', 'cell', 'field-text', 'missing', 'nested-pad']).sort()).toEqual(['direct','field','fp','table']);
+  store.replace([footprint('newfp', 'new-pad')]);
+  expect(owners.resolve(['nested-pad', 'new-pad', 'cell', 'ref']).sort()).toEqual(['newfp']);
+});
+
+test('large owner batches dedupe before drain and stop on unmount or different store', async () => {
+  // Exercise the real factory callbacks with a canvas lifecycle stub; the browser benchmark
+  // separately exercises the real GPU canvas. No fake timer or renderer work needed here.
+  const proto = BoardCanvasHost.prototype;
+  const oldMount = proto.mount, oldUnmount = proto.unmount;
+  const setStore = (host: BoardCanvasHost, store: ItemStore | undefined) => {
+    (host as unknown as { store: ItemStore | undefined }).store = store;
+  };
+  proto.mount = function (_el, s) { setStore(this, s as ItemStore); };
+  proto.unmount = function () { setStore(this, undefined); };
+  try {
+    const docs = { copperLayers: ['BL_F_Cu'] } as unknown as KicadDocumentService;
+    const store = new FakeStore(Array.from({length: 300}, (_, i) => pad(`p${i}`))).asStore();
+    const factory = createKicadCanvasFactory({ docs, theme: () => KICAD_DEFAULT_THEME });
+    const host = factory('footprint', 'one', store) as BoardCanvasHost;
+    const rebuilt: string[][] = [];
+    host.rebuildItems = (ids) => { rebuilt.push(ids); };
+    host.mount({querySelector: () => null} as unknown as HTMLElement, store, KICAD_DEFAULT_THEME);
+    const keys = Array.from({length: 300}, (_, i) => `p${i}`);
+    const { pads } = boardCachesFor(store, docs);
+    pads.onReady(300, keys);
+    pads.onReady(300, keys);
+    for (let i = 0; i < 100 && rebuilt.flat().length < keys.length; i++) await Bun.sleep(5);
+    expect(rebuilt.map(batch => batch.length)).toEqual([128,128,44]);
+    expect(rebuilt.flat()).toEqual(keys);
+    pads.onReady(300, keys);
+    host.unmount();
+    await Bun.sleep(20);
+    expect(rebuilt.flat().length).toBe(300);
+
+    const next = factory('footprint', 'next', store) as BoardCanvasHost;
+    next.rebuildItems = (ids) => { rebuilt.push(ids); };
+    next.mount({querySelector: () => null} as unknown as HTMLElement, store, KICAD_DEFAULT_THEME);
+    pads.onReady(300, keys);
+    setStore(next, new FakeStore([pad('other')]).asStore());
+    await Bun.sleep(20);
+    expect(rebuilt.flat().length).toBe(300);
+    next.unmount();
+  } finally {
+    proto.mount = oldMount;
+    proto.unmount = oldUnmount;
+  }
 });
