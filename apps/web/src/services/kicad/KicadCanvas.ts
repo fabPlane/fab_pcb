@@ -352,12 +352,37 @@ export function createKicadCanvasFactory({ docs, theme, log = () => {} }: KicadC
     let host!: BoardCanvasHost;
     const owners = new BoardShapeOwners(store);
     let mounted = false;
+    // Limit each task to a bounded owner batch. Render/pointer events can run between
+    // chunks; keys arriving during a drain are deduplicated in the same pending set.
+    const pending = new Set<string>();
+    const OWNER_BATCH = 128;
+    let ownerTimer: ReturnType<typeof setTimeout> | null = null;
+    const cancel = () => {
+      if (ownerTimer !== null) clearTimeout(ownerTimer);
+      ownerTimer = null;
+      pending.clear();
+    };
+    const drain = () => {
+      ownerTimer = null;
+      if (!mounted || host.currentStore !== store) { cancel(); return; }
+      const ids: string[] = [];
+      for (const id of pending) {
+        ids.push(id);
+        pending.delete(id);
+        if (ids.length === OWNER_BATCH) break;
+      }
+      if (ids.length) host.rebuildItems(ids);
+      if (pending.size) ownerTimer = setTimeout(drain, 0);
+    };
     const rebuild = (keys: string[]) => {
       // The cache getters are already installed at construction. Only affected owners
       // need reconverting; a stale callback must not repaint an unmounted/different board.
       if (!mounted || host.currentStore !== store) return;
-      const changed = owners.resolve(keys);
-      if (changed.length) host.rebuildItems(changed);
+      for (const id of owners.resolve(keys)) pending.add(id);
+      if (pending.size && ownerTimer === null) {
+        if (pending.size <= OWNER_BATCH) drain();
+        else ownerTimer = setTimeout(drain, 0);
+      }
     };
     texts.onReady = (keys) => {
       rebuild(keys);
@@ -412,6 +437,7 @@ export function createKicadCanvasFactory({ docs, theme, log = () => {} }: KicadC
     const origUnmount = host.unmount.bind(host);
     host.unmount = () => {
       mounted = false;
+      cancel();
       off();
       if (ratsnestPending) clearTimeout(ratsnestPending);
       ratsnestPending = null;
