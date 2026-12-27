@@ -8,6 +8,10 @@ Supported targets are `linux-x64`, `darwin-x64`, `darwin-arm64`, and `windows-x6
 use nng IPC sockets. Windows uses KiCad's native nng WebSocket listener on loopback because Bun has
 no named-pipe nng transport; the manifest selects this without exposing a public listener.
 
+CI releases backends for `linux-x64`, `darwin-arm64` and `windows-x64`. The KiCad fork stopped
+building for Intel Macs in December 2026, so a `darwin-x64` bundle can only be assembled by hand
+from your own KiCad build.
+
 ## Assemble a staged runtime
 
 After building/installing the fork and obtaining the official `kicad-footprints` and
