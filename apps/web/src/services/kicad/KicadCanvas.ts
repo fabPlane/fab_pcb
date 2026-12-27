@@ -12,9 +12,8 @@
 // Board hosts also feed the ratsnest overlay from `GetRatsnest` (`host.setRatsnest`), refreshed
 // after every store diff that touches copper. DRC/ERC markers go through `host.setMarkers` /
 // `host.focusMarker`; the app's DRC panel drives those directly.
-// The host first paints with the renderer's fallbacks and `setAdapterContext` upgrades it
-// once the server shapes arrive; later store diffs only re-fetch the affected texts and
-// `rebuildItems` them.
+// Board hosts install cache getters up front, then use bounded owner rebuilds as server shapes
+// arrive. Schematic hosts use setAdapterContext initially and rebuildItems on later edits.
 
 import { BoardLayer, unpackAny, type GraphicShape, type PolygonWithHoles, type Text, type TextBox } from '@fp-pcb/proto';
 import { BoardCanvasHost, SchematicCanvasHost, dimensionText, resolveTextRequests, schematicTextRequests, type SchTextRequest, type SchematicAdapterContext, type Theme } from '@fp-pcb/renderer';
